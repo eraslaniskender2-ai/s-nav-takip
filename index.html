@@ -148,8 +148,9 @@ label{font-size:14px;margin:18px 0 8px}
 .bub.on{background:var(--ac);color:var(--acb);border-color:var(--ac)}
 .bub.ok{background:#2e8b57;color:#fff;border-color:#2e8b57}.bub.bad{background:var(--er);color:#fff;border-color:var(--er)}
 .shf{position:sticky;bottom:0;background:var(--sf);padding:10px 0 4px}
+.dc p{margin-top:8px}.dc ul{margin:8px 0 0;padding-left:18px}
 </style></head><body>
-<div id="splash"><div class="lg"><svg width="56" height="56" viewBox="0 0 24 24" fill="none"><rect x="3" y="12" width="4.5" height="8" rx="1.6" fill="var(--ac)" opacity=".55"/><rect x="9.75" y="7" width="4.5" height="13" rx="1.6" fill="var(--ac)" opacity=".8"/><rect x="16.5" y="3" width="4.5" height="17" rx="1.6" fill="var(--ac)"/></svg></div><h1>Eraslan Education</h1><div class="sub">Sınav Takip</div><div class="bar"><i></i></div><div class="st" id="spt"></div></div>
+<div id="splash"><div class="lg"><svg width="56" height="56" viewBox="0 0 24 24" fill="none"><rect x="3" y="12" width="4.5" height="8" rx="1.6" fill="var(--ac)" opacity=".55"/><rect x="9.75" y="7" width="4.5" height="13" rx="1.6" fill="var(--ac)" opacity=".8"/><rect x="16.5" y="3" width="4.5" height="17" rx="1.6" fill="var(--ac)"/></svg></div><h1>ERS Education</h1><div class="sub">Sınav Takip</div><div class="bar"><i></i></div><div class="st" id="spt"></div></div>
 <div id="app"></div><div id="modal"></div>
 <script>
 'use strict';
@@ -197,7 +198,7 @@ function norm(r){if(!r||!Array.isArray(r.exams)||!r.sched)return def();const s=r
 if(typeof s.rest!=='number'||!s.kurum||!Array.isArray(s.kurum.slots)||!s.kisisel||!Array.isArray(s.kisisel.slots))r.sched=defS();
 r.targets=r.targets||{};r.theme=r.theme||'light';r.hoca=r.hoca||{};r.pal=PAL[r.pal]?r.pal:'lavanta';r.rem=r.rem||{on:false,lead:10,motiv:true};r.goalsOpen=!!r.goalsOpen;r.todayOpen=!!r.todayOpen;r.tlog=r.tlog||[];r.exm=(r.exm&&Array.isArray(r.exm.files))?r.exm:{files:[],folder:'',last:0};r.exm.key=r.exm.key||{};r.exm.prog=r.exm.prog||{};r.seenVer=r.seenVer||'';r.plog=r.plog||[];r.timer=r.timer||{run:false,start:0,acc:0,subj:''};if(r.auto===undefined)r.auto=true;return r}
 function load(){try{return norm(JSON.parse(localStorage.getItem(K)))}catch(e){return def()}}
-function save(){_dirty=true;idbSet(S);if(isNat()){clearTimeout(_mir);_mir=setTimeout(mirrorWrite,1200)}if(S.rem&&S.rem.on){clearTimeout(_remS);_remS=setTimeout(()=>remSync(),1500)}try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Kayıt yapılamadı: tarayıcı depolaması kapalı veya dolu.')}}
+function save(){if(SES){S.uid=SES.uid;syncSoon()}_dirty=true;idbSet(S);if(isNat()){clearTimeout(_mir);_mir=setTimeout(mirrorWrite,1200)}if(S.rem&&S.rem.on){clearTimeout(_remS);_remS=setTimeout(()=>remSync(),1500)}try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Kayıt yapılamadı: tarayıcı depolaması kapalı veya dolu.')}}
 let S=load(),tab='home',sp='kurum',cm={},_cb=null;
 const PAL={nane:{n:'Nane',d:'bg:#111716;sf:#19211f;sf2:#222c2a;tx:#e4ebe8;mu:#9db0aa;ac:#6fcdb2;acb:#0a1f1a;wa:#e3b873;er:#ee9a9a;bd:#2a3532;sh:rgba(0,0,0,.38);sh2:rgba(0,0,0,.18)',l:'bg:#f2f6f4;sf:#ffffff;sf2:#e6eeea;tx:#1d2925;mu:#566861;ac:#23806b;acb:#ffffff;wa:#9a620f;er:#b8454f;bd:#d8e2de;sh:rgba(20,40,34,.14);sh2:rgba(20,40,34,.07)'},okyanus:{n:'Okyanus',d:'bg:#0f141b;sf:#171e28;sf2:#212a37;tx:#e5eaf2;mu:#9aa7ba;ac:#7aa6ff;acb:#0a1530;wa:#e6b974;er:#f19aa3;bd:#283241;sh:rgba(0,0,0,.4);sh2:rgba(0,0,0,.2)',l:'bg:#f1f5fa;sf:#ffffff;sf2:#e5ecf5;tx:#1b2433;mu:#556277;ac:#2f62c9;acb:#ffffff;wa:#9a620f;er:#b3414f;bd:#d6dfeb;sh:rgba(25,40,70,.14);sh2:rgba(25,40,70,.07)'},lavanta:{n:'Lavanta',d:'bg:#14121c;sf:#1d1a28;sf2:#282437;tx:#e8e5f2;mu:#a29db6;ac:#ab9cff;acb:#1a1240;wa:#e6b974;er:#f19aa8;bd:#2e2a40;sh:rgba(0,0,0,.4);sh2:rgba(0,0,0,.2)',l:'bg:#f5f3fa;sf:#ffffff;sf2:#ebe7f5;tx:#25203a;mu:#5f5a78;ac:#5b4bc4;acb:#ffffff;wa:#9a620f;er:#b3414f;bd:#ddd8ec;sh:rgba(40,30,80,.14);sh2:rgba(40,30,80,.07)'},gunes:{n:'Güneş',d:'bg:#171310;sf:#211c17;sf2:#2c2620;tx:#efe7dd;mu:#b0a393;ac:#f0a95a;acb:#2a1604;wa:#e0c06a;er:#ef9a8f;bd:#342d25;sh:rgba(0,0,0,.4);sh2:rgba(0,0,0,.2)',l:'bg:#f9f5ee;sf:#fffdf9;sf2:#f0e9dc;tx:#2d261e;mu:#6a5f50;ac:#b05a0c;acb:#ffffff;wa:#8a6410;er:#b4453f;bd:#e4dccd;sh:rgba(60,40,20,.14);sh2:rgba(60,40,20,.07)'}};
 const pp=x=>Object.fromEntries(x.split(';').map(v=>{const i=v.indexOf(':');return[v.slice(0,i),v.slice(i+1)]}));
@@ -226,36 +227,141 @@ return w.sort((a,b)=>b.sev-a.sev)}
 function freq(){const m={};S.exams.forEach(e=>Object.entries(e.wrong||{}).forEach(([d,l])=>l.forEach(t=>{const k=d+'||'+t;m[k]=(m[k]||0)+1})));
 return Object.entries(m).map(([k,c])=>{const a=k.split('||');return{d:a[0],t:a[1],c}}).sort((a,b)=>b.c-a.c)}
 
-function render(){applyT();if(!S.user){return ob()}
-const v={home,exams,sched,time:timev,exam:examv,notes,study,vids,cur,prof}[tab]();$('#app').innerHTML=v+nav();if(tab==='prof')pst()}
+function render(){applyT();if(!SES)return authScreen();if(!S.user){if(!SES.p){$('#app').innerHTML='<p class="mu">Yükleniyor…</p>';return}S.user=userOf(SES.p);S.uid=SES.uid}
+const v={home,exams,sched,time:timev,exam:examv,notes,study,vids,cur,prof,admin:adminv}[tab]();$('#app').innerHTML=v+nav();if(tab==='prof')pst()}
 function nav(){const t=[['home','home','Ana'],['exams','list','Deneme'],['sched','cal','Program'],['time','clock','Süre'],['notes','note','Notlar'],['study','target','Koç'],['prof','user','Profil']];
 return '<div class="nav">'+t.map(x=>`<button data-tour="nav-${x[0]}" class="${(tab===x[0]||(x[0]==='study'&&(tab==='cur'||tab==='vids')))?'on':''}" onclick="go('${x[0]}')">${ic(x[1],22)}<span>${x[2]}</span></button>`).join('')+'</div>'}
-function go(t){tab=t;if(t==='study')cVis=15;render();scrollTo(0,0);if(t==='exam')saRefresh()}
+function go(t){tab=t;if(t==='study')cVis=15;render();scrollTo(0,0);if(t==='exam')exSync()}
 function goalInputs(e,t){return `<div class="g2" style="gap:12px">`+subsFor(e,t).map((a,i)=>`<div><div class="mu" style="margin-bottom:4px">${esc(a[0])} <span>(${a[1]})</span></div><input id="og${i}" type="number" inputmode="decimal" min="0" max="${a[1]}" step="0.25" placeholder="Net"></div>`).join('')+`</div>`}
-function obG(){const e=$('#oe').value,t=$('#ot').value;$('#otg').innerHTML=goalInputs(e,t)}
-function ob(){$('#app').innerHTML=`<div style="padding-top:4vh"><div class="brand">${ic('target',32)}</div><h1 style="font-size:27px">Sınav Takip'e hoş geldin</h1><p class="mu" style="margin:6px 0 16px">Hazırlığını tek yerden yönet.</p>
-<div class="feat">${ic('list',22)}<div><b>Deneme ve net takibi</b><div class="mu">Netlerini ve gelişimini gör</div></div></div>
-<div class="feat">${ic('cal',22)}<div><b>Otomatik çalışma programı</b><div class="mu">Saatini söyle, tabloyu biz hazırlayalım</div></div></div>
-<div class="feat">${ic('target',22)}<div><b>Eksik konularını bul</b><div class="mu">Sık yaptığın hatalar öne çıkar</div></div></div>
-<div class="card"><label style="margin-top:0">Adın <span class="mu">(sana bu adla hitap edeceğiz)</span></label><input id="on" maxlength="40" placeholder="Örn. Ayşe" autocomplete="given-name">
-<label>E-posta <span class="mu">(yalnızca iletişim için)</span></label><input id="om" type="email" inputmode="email" autocomplete="email" placeholder="ornek@mail.com">
-<p class="mu" style="margin-top:5px">E-posta doğrulanmaz, doğru yazdığından emin ol.</p>
-<label>Hedef sınav</label><select id="oe" onchange="fillTr('oe','ot');obG()">${opts(EXAMS,'YKS')}</select>
-<label>Bölüm / alan <span class="mu">(daha iyi hizmet için)</span></label><select id="ot" onchange="obG()">${opts(trk('YKS'))}</select>
-<label>Hedef netlerin <span class="mu">(isteğe bağlı, Ana sayfa'dan değiştirebilirsin)</span></label><div id="otg">${goalInputs('YKS','Sayısal')}</div>
-<div class="row" style="align-items:flex-start;margin-top:18px"><input type="checkbox" id="oc" style="width:20px;min-height:0;margin-top:3px"><span style="font-size:14px">Gizlilik bilgilendirmesini okudum. <button class="lnk" type="button" onclick="privacy()">Oku</button></span></div>
-<div class="err" id="oer"></div><button class="btn" style="width:100%;margin-top:4px" onclick="reg()">Başla</button></div></div>`}
-function reg(){const n=$('#on').value.trim(),m=$('#om').value.trim(),e=$('#oer');
-const bad=!n?'Adını yaz.':!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)?'Geçerli bir e-posta yaz.':!$('#oc').checked?'Devam etmek için gizlilik bilgilendirmesini onayla.':'';
+/* ---------- hesap (Supabase) ---------- */
+const SB='https://ktipbroimqexmdajzegj.supabase.co',SBK='sb_publishable_bcE4PtNj5pw1nRJihrztZQ_TApO6mD9',AK='sinavTakipAuth',TV='2.0';
+let SES=(()=>{try{return JSON.parse(localStorage.getItem(AK))}catch(e){return null}})(),am='giris',_abz=false;
+function sesSave(){try{SES?localStorage.setItem(AK,JSON.stringify(SES)):localStorage.removeItem(AK)}catch(e){}}
+async function sbFetch(path,o={},token){const c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);
+try{const r=await fetch(SB+path,{method:o.method||'GET',headers:{apikey:SBK,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(o.headers||{})},body:o.body?JSON.stringify(o.body):undefined,signal:c.signal}),t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch(e){}
+if(!r.ok)throw{status:r.status,msg:(d&&(d.error_code||d.code||d.msg||d.message||d.error_description))||''};return d}finally{clearTimeout(tm)}}
+const errTr=e=>{const m=String((e&&e.msg)||'');return /invalid.*(credentials|grant)/i.test(m)?'E-posta ya da şifre hatalı.':/already|exists/i.test(m)?'Bu e-posta ile zaten hesap var. Giriş yap.':/weak|password/i.test(m)?'Şifre çok zayıf. Daha uzun bir şifre dene.':/rate|too.many/i.test(m)||(e&&e.status===429)?'Çok fazla deneme. Biraz sonra tekrar dene.':!e||!e.status?'Bağlantı kurulamadı. İnternetini kontrol et.':'İşlem yapılamadı ('+e.status+').'};
+const keep=d=>({access:d.access_token,refresh:d.refresh_token,exp:Date.now()+(d.expires_in||3600)*1000,uid:d.user.id,p:SES&&SES.uid===d.user.id?SES.p:null});
+let _rf=null;
+async function token(){if(!SES)throw{status:401};if(Date.now()<SES.exp-60000)return SES.access;
+if(!_rf)_rf=sbFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:SES.refresh}}).then(d=>{SES=keep(d);sesSave()}).catch(e=>{if(e&&(e.status===400||e.status===401||e.status===403))signedOut();throw e}).finally(()=>{_rf=null});
+await _rf;return SES.access}
+const api=async(path,o)=>sbFetch(path,o,await token());
+async function loadProfile(){const a=await api('/rest/v1/profiles?select=name,email,exam,track,is_admin&id=eq.'+SES.uid);if(!a||!a[0]){signedOut();throw{status:401}}SES.p=a[0];sesSave();return a[0]}
+const userOf=p=>({name:p.name||'Öğrenci',email:p.email,exam:EXAMS.includes(p.exam)?p.exam:'YKS',track:p.track||trk(p.exam)[0]});
+/* cihazda başka hesabın kaydı varsa karışmasın: onu ayrı sakla */
+function switchData(uid){if(S.uid&&S.uid!==uid){try{localStorage.setItem(K+'@'+S.uid,JSON.stringify(S));const x=localStorage.getItem(K+'@'+uid);S=x?norm(JSON.parse(x)):def()}catch(e){S=def()}try{localStorage.removeItem(CK)}catch(e){}CH=[];NL=null;_nl=false}S.uid=uid}
+function signedOut(){SES=null;sesSave();am='giris';closeM();tab='home';render()}
+function authScreen(){const kayit=am==='kayit';
+$('#app').innerHTML=`<div style="padding-top:4vh"><div class="brand">${ic('target',32)}</div><h1 style="font-size:27px">Sınav Takip</h1><p class="mu">ERS Education</p>
+<div class="seg"><button class="${kayit?'':'on'}" onclick="am='giris';render()">Giriş yap</button><button class="${kayit?'on':''}" onclick="am='kayit';render()">Kayıt ol</button></div>
+<div class="card">${kayit?`<label style="margin-top:0">Adın ya da takma adın</label><input id="on" maxlength="40" autocomplete="given-name" placeholder="Örn. Ayşe">`:''}
+<label ${kayit?'':'style="margin-top:0"'}>E-posta</label><input id="om" type="email" inputmode="email" autocomplete="email" placeholder="ornek@mail.com">
+<label>Şifre</label><input id="op" type="password" autocomplete="${kayit?'new-password':'current-password'}" placeholder="${kayit?'En az 8 karakter':''}">
+${kayit?`<label>Şifre (tekrar)</label><input id="op2" type="password" autocomplete="new-password">
+<label>Hedef sınav</label><select id="oe" onchange="fillTr('oe','ot');obG()">${opts(EXAMS,'YKS')}</select><label>Bölüm / alan</label><select id="ot" onchange="obG()">${opts(trk('YKS'))}</select>
+<label>Hedef netlerin <span class="mu">(isteğe bağlı)</span></label><div id="otg">${goalInputs('YKS',trk('YKS')[0])}</div>
+${chk('oc',`<button class="lnk" type="button" onclick="terms()">Kullanıcı Sözleşmesi ve Gizlilik</button> metnini okudum, kabul ediyorum.`)}
+`:''}
+<div class="err" id="oer"></div><button class="btn" id="ab" style="width:100%" onclick="${kayit?'reg()':'login()'}">${kayit?'Kayıt ol':'Giriş yap'}</button>
+${kayit?'':`<div style="text-align:center;margin-top:14px"><button class="lnk" onclick="forgot()">Şifremi unuttum</button></div>`}</div><button class="btn g" style="width:100%" onclick="terms()">Sözleşme ve Gizlilik metni</button></div>`}
+const chk=(id,t)=>`<div class="row" style="align-items:flex-start;margin-top:14px"><input type="checkbox" id="${id}" style="width:20px;min-height:0;margin-top:3px;flex:none"><span style="font-size:14px">${t}</span></div>`;
+function obG(){$('#otg').innerHTML=goalInputs($('#oe').value,$('#ot').value)}
+const mailOk=m=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m);
+function aBusy(b){_abz=b;const x=$('#ab');if(x){x.disabled=b;x.style.opacity=b?.6:1}}
+async function reg(){if(_abz)return;const n=$('#on').value.trim(),m=$('#om').value.trim().toLowerCase(),p=$('#op').value,e=$('#oer');
+const bad=!n?'Adını yaz.':!mailOk(m)?'Geçerli bir e-posta yaz.':p.length<8?'Şifre en az 8 karakter olsun.':p!==$('#op2').value?'Şifreler aynı değil.':!$('#oc').checked?'Devam etmek için sözleşmeyi onayla.':'';
 if(bad){e.textContent=bad;return}
-S.user={name:n,email:m,exam:$('#oe').value,track:$('#ot').value};S.seenVer=VER;S.targets={};subsFor(S.user.exam,S.user.track).forEach((a,i)=>{const v=parseFloat(($('#og'+i)||{}).value);if(v>0)S.targets[a[0]]=Math.min(v,a[1])});save();tab='home';render();intro()}
-function privacy(){modal(`<h1>Gizlilik bilgilendirmesi</h1><p class="mu" style="margin:6px 0 12px">Taslak metin</p>
-<div class="card"><b>Hangi bilgiler?</b><p class="mu">Adın, e-postan, hedef sınavın ve bölümün.</p></div>
-<div class="card"><b>Ne için?</b><p class="mu">Sana hitap etmek, uygulamayı bölümüne göre iyileştirmek ve geri bildirimlerine dönüş yapmak için. E-posta yalnızca iletişim içindir.</p></div>
-<div class="card"><b>Nerede duruyor?</b><p class="mu">Bu bilgiler ve tüm deneme, program ve not verilerin yalnızca cihazında saklanır, hiçbir sunucuya gönderilmez.</p></div>
-<div class="card"><b>Geri bildirim</b><p class="mu">Geri bildirim yazarsan mesajın ve e-postan, senin onayınla e-posta uygulaman üzerinden bize ulaşır.</p></div>
-<div class="card"><b>Silme talebi</b><p class="mu">Bilgilerinin silinmesi için eraslaniskender2@gmail.com adresine yazabilirsin.</p></div>
-<button class="btn" style="width:100%" onclick="closeM()">Tamam</button>`)}
+const exam=$('#oe').value,track=$('#ot').value,tg={};subsFor(exam,track).forEach((a,i)=>{const v=parseFloat(($('#og'+i)||{}).value);if(v>0)tg[a[0]]=Math.min(v,a[1])});
+aBusy(true);e.textContent='';
+try{const d=await sbFetch('/auth/v1/signup',{method:'POST',body:{email:m,password:p,data:{name:n,exam,track,terms_version:TV}}});
+if(!d||!d.access_token){e.textContent='Kayıt tamamlanamadı: e-posta onayı açık olabilir.';return}
+SES=keep(d);SES.p={name:n,email:m,exam,track};sesSave();switchData(SES.uid);S.user=userOf(SES.p);Object.assign(S.targets,tg);S.seenVer=VER;save();tab='home';render();intro();sync()}
+catch(x){e.textContent=errTr(x)}finally{aBusy(false)}}
+async function login(){if(_abz)return;const m=$('#om').value.trim().toLowerCase(),p=$('#op').value,e=$('#oer');
+if(!mailOk(m)||!p){e.textContent='E-posta ve şifreni yaz.';return}
+aBusy(true);e.textContent='';
+try{const d=await sbFetch('/auth/v1/token?grant_type=password',{method:'POST',body:{email:m,password:p}});SES=keep(d);await loadProfile();switchData(SES.uid);S.user=userOf(SES.p);S.seenVer=VER;save();tab='home';render();toast('Hoş geldin '+S.user.name);sync()}
+catch(x){SES=null;sesSave();if($('#oer'))$('#oer').textContent=errTr(x)}finally{aBusy(false)}}
+function logout(){ask('Hesabından çıkış yapılacak. Kayıtların bu telefonda kalır.',()=>{sbFetch('/auth/v1/logout?scope=local',{method:'POST'},SES&&SES.access).catch(()=>{});signedOut()},'Çıkış yap')}
+function delAccount(){ask('Hesabın sunucudan ve bu telefondaki kayıtların kalıcı olarak silinecek. Geri alınamaz.',async()=>{try{await api('/rest/v1/rpc/delete_my_account',{method:'POST',body:{}})}catch(e){toast(errTr(e));return}
+try{localStorage.removeItem(K+'@'+SES.uid);localStorage.removeItem(CK)}catch(e){}S=def();save();nClear().catch(()=>{});NL=null;_nl=false;CH=[];signedOut();toast('Hesabın silindi')},'Evet, hesabımı sil')}
+/* ---------- eşitleme (notlar ve fotoğraflar hariç) ---------- */
+const SYNC=['targets','sched','exams','tlog','plog','theme','pal','hoca','rem','auto','coachSeen','tourDone'];
+let _sy=false,_syT=null,_syAgain=false,syncMsg='Henüz eşitlenmedi.';
+const pick=()=>{const o={};SYNC.forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});o.key=S.exm.key||{};o.prog=S.exm.prog||{};return JSON.parse(JSON.stringify(o))};
+const hsh=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h};
+const localStore=()=>{idbSet(S);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(isNat())mirrorWrite()};
+function applyData(d){SYNC.forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});S.exm.key=d.key||{};S.exm.prog=d.prog||{};S=norm(S)}
+/* iki tarafta da değişiklik varsa: kayıtlar birleşir; ayarlarda ilk eşitlemede sunucu, sonrasında telefon geçerli */
+function mergeData(srv,loc,first){const win=first?srv:loc,lose=first?loc:srv,o={...lose,...win};
+['exams','tlog','plog'].forEach(k=>{const m=new Map();(lose[k]||[]).concat(win[k]||[]).forEach(x=>m.set(x.id,x));o[k]=[...m.values()]});
+['tlog','plog'].forEach(k=>o[k].sort((a,b)=>a.t-b.t));['targets','key','prog','hoca'].forEach(k=>o[k]={...lose[k],...win[k]});return o}
+async function sync(){if(!SES||!S.user||$$('pdfv'))return;if(_sy){_syAgain=true;return}_sy=true;const uid=SES.uid,same=()=>SES&&SES.uid===uid&&S.uid===uid;
+try{const r=await api('/rest/v1/user_data?select=data,updated_at&user_id=eq.'+uid),row=r&&r[0];if(!same())return;let push=!row,pulled=false;
+if(row&&row.updated_at!==S.syncAt){const changed=hsh(pick())!==S.syncHash;
+if(S.syncAt&&!changed)applyData(row.data);else{applyData(mergeData(row.data,pick(),!S.syncAt));push=true}
+pulled=true;if(!push){S.syncAt=row.updated_at;S.syncHash=hsh(pick())}}
+else if(row)push=hsh(pick())!==S.syncHash;
+if(push){const data=pick(),h=hsh(data),w=await api('/rest/v1/user_data?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:{user_id:uid,data,updated_at:new Date().toISOString()}});if(!same())return;S.syncAt=w[0].updated_at;S.syncHash=h}
+localStore();syncMsg='Son eşitleme: '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+const a=document.activeElement;if(pulled&&!$('.md')&&!$$('pdfv')&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()}
+catch(e){syncMsg='Eşitlenemedi; bağlantı gelince tekrar denenecek.'}
+finally{_sy=false;const e=$('#syn');if(e)e.textContent=syncMsg;if(_syAgain){_syAgain=false;syncSoon()}}}
+function syncSoon(){clearTimeout(_syT);if(SES)_syT=setTimeout(sync,4000)}
+/* yedekten yükleme ve toplu silme sunucuya da yansısın */
+function keepSync(make){const a=S.syncAt,h=S.syncHash,u=S.uid;S=make();S.syncAt=a;S.syncHash=h;S.uid=u}
+addEventListener('online',()=>sync());addEventListener('visibilitychange',()=>sync());
+/* ---------- şifre sohbeti (girişsiz) ---------- */
+const HK='sinavTakipDestek';let _ct=null;
+const hGet=()=>{try{return JSON.parse(localStorage.getItem(HK))}catch(e){return null}};
+const rpc=(f,b)=>sbFetch('/rest/v1/rpc/'+f,{method:'POST',body:b});
+const bubbles=(a,mine)=>a.map(m=>`<div class="${m.from_admin===mine?'ub':'kb'}" style="${m.from_admin===mine?'':'align-self:flex-start;max-width:84%'};white-space:pre-wrap;word-break:break-word">${esc(m.body)}</div>`).join('')||'<div class="mu">Henüz mesaj yok.</div>';
+const box=id=>`<div id="${id}" style="display:flex;flex-direction:column;gap:8px;max-height:40vh;overflow:auto;margin:12px 0"></div>`;
+function forgot(){const h=hGet();
+if(!h){modal(`<h1>Şifremi unuttum</h1><p class="mu" style="margin-top:8px">Kayıtlı e-postanı yaz, destek sohbeti açılsın.</p><label>E-posta</label><input id="fm0" type="email" inputmode="email" value="${esc(($('#om')||{}).value||'')}"><div class="err" id="fe0"></div><button class="btn" style="width:100%" onclick="chatOpen()">Sohbeti başlat</button><button class="btn g" style="width:100%;margin-top:8px" onclick="codeForm()">Kodum var</button>`);return}
+modal(`<div class="row sp"><h1>Destek</h1><button class="btn d" onclick="closeM()">Kapat</button></div><p class="mu">${esc(h.email)} · Onaylanırsa 4 haneli kod e-postana gönderilir.</p>${box('clist')}<div class="row"><input id="cmsg" maxlength="1000" placeholder="Mesajın"><button class="btn" style="flex:none" onclick="chatSend()">Gönder</button></div><button class="btn g" style="width:100%;margin-top:10px" onclick="codeForm()">Kodum var</button><button class="btn d" style="width:100%" onclick="chatReset()">Yeni sohbet</button>`);chatPoll()}
+async function chatOpen(){const m=$('#fm0').value.trim().toLowerCase(),e=$('#fe0');if(!mailOk(m)){e.textContent='Geçerli bir e-posta yaz.';return}if(_abz)return;_abz=true;
+try{const c=await rpc('chat_start',{p_email:m}),h={id:c.id,secret:c.secret,email:m};localStorage.setItem(HK,JSON.stringify(h));await rpc('chat_send',{p_id:h.id,p_secret:h.secret,p_body:'Şifremi unuttum. E-postam: '+m});forgot()}
+catch(x){e.textContent=x&&x.status?'Açılamadı. Biraz sonra tekrar dene.':errTr(x)}finally{_abz=false}}
+async function chatPoll(){clearTimeout(_ct);const h=hGet(),el=$$('clist');if(!h||!el)return;
+try{const a=await rpc('chat_read',{p_id:h.id,p_secret:h.secret}),t=bubbles(a||[],false);if(el.innerHTML!==t){el.innerHTML=t;el.scrollTop=el.scrollHeight}}catch(e){}
+_ct=setTimeout(chatPoll,5000)}
+async function chatSend(){const h=hGet(),i=$('#cmsg'),t=i.value.trim();if(!t||!h)return;i.value='';
+try{await rpc('chat_send',{p_id:h.id,p_secret:h.secret,p_body:t});chatPoll()}catch(e){i.value=t;toast('Gönderilemedi. Sohbet kapanmış olabilir.')}}
+function chatReset(){localStorage.removeItem(HK);forgot()}
+function codeForm(){const h=hGet();modal(`<h1>Kodla yeni şifre</h1><label>E-posta</label><input id="ke" type="email" value="${esc((h&&h.email)||'')}"><label>4 haneli kod</label><input id="kk" inputmode="numeric" maxlength="4"><label>Yeni şifre (en az 8 karakter)</label><input id="kp" type="password" autocomplete="new-password"><div class="err" id="ker"></div><div class="row"><button class="btn g" style="flex:1" onclick="forgot()">Geri</button><button class="btn" style="flex:1" onclick="codeGo()">Kaydet ve gir</button></div>`)}
+async function codeGo(){const m=$('#ke').value.trim().toLowerCase(),k=$('#kk').value.trim(),p=$('#kp').value,e=$('#ker');
+if(!mailOk(m)||!/^\d{4}$/.test(k)||p.length<8){e.textContent='E-posta, 4 haneli kod ve en az 8 karakterlik şifre yaz.';return}
+try{const r=await rpc('code_reset',{p_email:m,p_code:k,p_password:p});
+if(r!=='tamam'){e.textContent=r==='hatali'?'Kod hatalı.':r==='sifre'?'Bu şifre kullanılamıyor.':'Kodun süresi dolmuş ya da geçersiz. Yeni kod iste.';return}
+localStorage.removeItem(HK);closeM();am='giris';render();$('#om').value=m;$('#op').value=p;login()}catch(x){e.textContent=errTr(x)}}
+/* ---------- admin paneli ---------- */
+let AD=null,_ac=null,_at=null;
+const isAdm=()=>!!(SES&&SES.p&&SES.p.is_admin);
+async function adLoad(){try{AD=await api('/rest/v1/support_chats?select=id,email,closed,created_at,support_messages(from_admin,body,id)&order=created_at.desc&limit=50')}catch(e){AD=[];toast(errTr(e))}if(tab==='admin'&&!$('.md')){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&!(($('#uf')||{}).files||[]).length)render()}}
+function adGo(){tab='admin';AD=null;AX=null;AF=null;render();scrollTo(0,0);adLoad();adExtra()}
+const lastM=c=>(c.support_messages||[]).slice().sort((a,b)=>a.id-b.id).pop();
+function adminv(){if(!isAdm()){tab='home';return home()}
+return `<div class="row sp"><h1>Admin</h1><button class="btn s g" onclick="adGo()">Yenile</button></div>
+<div class="card"><b>Tek kullanımlık kod</b><label>Kullanıcının e-postası</label><input id="ae" type="email" inputmode="email"><button class="btn" style="width:100%;margin-top:12px" onclick="adCode($('#ae').value)">4 haneli kod ver</button></div>
+<h2>Sohbetler</h2>${AD===null?'<div class="card mu">Yükleniyor…</div>':AD.length?AD.map((c,i)=>{const l=lastM(c);return `<div class="card" style="cursor:pointer" onclick="adOpen(${i})"><div class="row sp"><b style="word-break:break-all">${esc(c.email)}</b>${l&&!l.from_admin&&!c.closed?'<span class="chip" style="background:var(--ac);color:var(--acb)">Yeni</span>':c.closed?'<span class="chip">Kapalı</span>':''}</div><div class="mu">${new Date(c.created_at).toLocaleString('tr-TR')}${l?' · '+esc(l.body.slice(0,50)):''}</div></div>`}).join(''):'<div class="card mu">Sohbet yok.</div>'}${adPanels()}`}
+function adOpen(i){_ac=AD[i];modal(`<div class="row sp"><h1 style="font-size:18px;word-break:break-all">${esc(_ac.email)}</h1><button class="btn d" onclick="closeM();adLoad()">Kapat</button></div>${box('alist')}<div class="row"><input id="amsg" maxlength="1000" placeholder="Cevabın"><button class="btn" style="flex:none" onclick="adSend()">Gönder</button></div><div class="row" style="margin-top:10px"><button class="btn g" style="flex:1" onclick="adCode(_ac.email)">Kod ver</button><button class="btn g" style="flex:1" onclick="adDel()">Sohbeti sil</button></div>`);adPoll()}
+async function adPoll(){clearTimeout(_at);const el=$$('alist');if(!el)return;
+try{const a=await api('/rest/v1/support_messages?select=from_admin,body&order=id&chat_id=eq.'+_ac.id),t=bubbles(a||[],true);if(el.innerHTML!==t){el.innerHTML=t;el.scrollTop=el.scrollHeight}}catch(e){}
+_at=setTimeout(adPoll,5000)}
+async function adSend(){const i=$('#amsg'),t=i.value.trim();if(!t)return;i.value='';try{await api('/rest/v1/support_messages',{method:'POST',body:{chat_id:_ac.id,from_admin:true,body:t}});adPoll()}catch(e){i.value=t;toast(errTr(e))}}
+function adDel(){const id=_ac.id;ask('Bu sohbet silinecek.',async()=>{try{await api('/rest/v1/support_chats?id=eq.'+id,{method:'DELETE'})}catch(e){toast(errTr(e))}adLoad()})}
+async function adCode(m){m=String(m).trim().toLowerCase();if(!mailOk(m)){toast('Geçerli bir e-posta yaz.');return}
+try{const k=await api('/rest/v1/rpc/admin_make_code',{method:'POST',body:{p_email:m}});
+const href=`mailto:${encodeURIComponent(m).replace('%40','@')}?subject=${encodeURIComponent('Sınav Takip tek kullanımlık kod')}&body=${encodeURIComponent('Kodun: '+k+'\n15 dakika geçerlidir. Giriş ekranında Şifremi unuttum > Kodum var bölümüne yaz.')}`;
+modal(`<h1>Kod hazır</h1><div class="big">${esc(k)}</div><p class="mu">15 dakika geçerli. Sohbete yazma; kayıtlı e-postasına gönder.</p><a class="btn" style="width:100%;text-decoration:none;margin-top:12px" href="${href}">E-posta ile gönder</a><button class="btn g" style="width:100%;margin-top:8px" onclick="closeM()">Kapat</button>`)}
+catch(e){toast(e&&e.status===400?'Bu e-postayla kayıtlı kullanıcı yok.':errTr(e))}}
+/* ---------- sözleşme ve aydınlatma ---------- */
+function doc(h,a){let d=$$('legal');if(d)d.remove();d=document.createElement('div');d.id='legal';d.style.cssText='position:fixed;inset:0;z-index:90;overflow:auto;background:var(--bg);padding:calc(16px + env(safe-area-inset-top)) 18px calc(32px + env(safe-area-inset-bottom))';
+d.innerHTML=`<div style="max-width:640px;margin:auto"><button class="btn g s" onclick="$$('legal').remove()">‹ Geri</button><h1 style="margin-top:14px">${h}</h1><p class="mu">Sürüm ${TV} · 23.12.2026</p>${a.map(x=>`<div class="card"><b>${x[0]}</b><div class="mu dc">${x[1]}</div></div>`).join('')}</div>`;document.body.appendChild(d)}
+function terms(){doc("Kullanıcı Sözleşmesi ve Gizlilik Politikası",[["1. Geliştirici Bilgisi ve Kapsam", "<p>Sınav Takip (\"Uygulama\"), herhangi bir şirket, ticari işletme, kurum veya kuruluş tarafından değil; \"ERS Education\" proje adı altında faaliyet gösteren bağımsız ve bireysel tek bir geliştirici tarafından geliştirilmekte ve yönetilmektedir. Uygulamanın tasarım, kodlama, içerik ve iyileştirme süreçlerinde yapay zeka teknolojilerinden ve kullanıcı geri bildirimlerinden faydalanılmaktadır.</p>"], ["2. İşlenen Veriler", "<p>Uygulamaya kayıt olduğunuzda ve Uygulamayı kullandığınızda yalnızca hizmetin çalışması için gerekli olan aşağıdaki veriler işlenebilir:</p><ul><li>Kimlik ve Hesap Bilgileri: Ad/kullanıcı adı, e-posta adresi.</li><li>Kimlik Doğrulama Bilgileri: Şifreler, doğrudan okunabilir (açık metin) biçimde saklanmaz; güvenli kimlik doğrulama altyapısı (hashleme) aracılığıyla işlenir.</li><li>Kullanım ve Eğitim Verileri: Hedef sınav türü, bölüm/alan bilgisi, hedef netler, deneme sınavı netleri, ders programı, sınav analiz verileri.</li><li>İletişim ve Destek Verileri: Uygulama içi geri bildirimler ve destek e-postaları.</li></ul><p>Uygulama, yukarıda sayılanlar dışında hassas nitelikte özel kişisel veri (sağlık verisi, biyometrik veri, konum vb.) talep etmez ve işlemez.</p>"], ["3. Verilerin İşlenme Amaçları", "<p>Toplanan veriler yalnızca aşağıdaki amaçlarla işlenir:</p><ul><li>Kullanıcı hesabının oluşturulması ve yönetilmesi,</li><li>Deneme netleri, ders programı ve hedef takibinin sağlanması,</li><li>Sınav analizlerinin ve kişiselleştirilmiş istatistiklerin oluşturulması,</li><li>Teknik destek ve geri bildirimlerin yanıtlanması,</li><li>Uygulamanın performansının ve kullanıcı deneyiminin iyileştirilmesi,</li><li>Yasal yükümlülüklerin yerine getirilmesi.</li></ul>"], ["4. Veri Saklama, Altyapı ve Yurt Dışı Aktarım", "<p>Uygulamanın veritabanı ve kimlik doğrulama hizmetleri, üçüncü taraf bulut altyapı sağlayıcısı olan Supabase üzerinden sağlanmaktadır. Bu nedenle hesabınıza ve kullanımınıza ait veriler, Supabase’in yurt dışında bulunan sunucularında barındırılır ve işlenir.</p><p>Uygulamaya kayıt olup hizmetleri kullanmaya başlamanız, verilerinizin bu sözleşmede belirtilen amaçlarla yurt dışındaki Supabase sunucularında saklanmasına ve işlenmesine açık rıza verdiğiniz anlamına gelir.</p>"], ["5. Veri Güvenliği", "<p>Verilerinizin yetkisiz erişime, kayba veya kötüye kullanıma karşı korunması için güncel ve makul teknik/idari güvenlik önlemleri (şifreli veri aktarımı / HTTPS, güvenli kimlik doğrulama vb.) uygulanmaktadır. Bununla birlikte, internet üzerinden gerçekleştirilen hiçbir veri aktarımının veya elektronik depolama yönteminin %100 hatasız ve mutlak güvenli olduğu garanti edilemez.</p>"], ["6. Üçüncü Taraflarla Paylaşım ve Yasal Talepler", "<p>Kişisel verileriniz hiçbir şekilde satılmaz, kiralanmaz ve reklam/pazarlama amacıyla üçüncü taraflarla paylaşılmaz. Veriler yalnızca aşağıdaki durumlarda ve yalnızca zorunlu olduğu ölçüde paylaşılabilir:</p><ul><li>Hizmetin teknik olarak sunulabilmesi için zorunlu olan altyapı sağlayıcısı (Supabase) kapsamında,</li><li>Yetkili mahkemeler, savcılıklar, kolluk kuvvetleri veya diğer resmi kurumların mevzuata uygun ve bağlayıcı talepleri halinde.</li></ul>"], ["7. Veri Saklama Süresi ve Hesap Silme", "<p>Verileriniz, hesabınız aktif olduğu sürece saklanır. Hesabınızı dilediğiniz zaman uygulama içindeki \"Profil &gt; Hesabı Sil\" (veya ilgili hesap silme) adımından kalıcı olarak silebilirsiniz. Uygulama içi silme işlemi veya destek e-postası üzerinden yapılan silme talebi sonucunda; hesabınız ve Supabase sunucularında tutulan size ait tüm veriler (e-posta, profil bilgileri, deneme netleri, ders programı ve analiz kayıtları) sistemden kalıcı olarak silinir (yedekleme döngüleri hariç en geç 30 gün içinde tamamen temizlenir).</p>"], ["8. Çocukların ve Reşit Olmayanların Gizliliği", "<p>Uygulama LGS ve üstü sınavlara hazırlanan öğrencilere yönelik olduğundan 18 yaşından küçük kullanıcılar tarafından kullanılabilir. 18 yaşından küçük kullanıcıların (ve ilgili mevzuat kapsamında veli/vasi izni gerektiren yaş gruplarının) uygulamaya kayıt olmadan önce ebeveynlerinin veya yasal vasilerinin bilgisi ve onayını almaları gerekmektedir. Bir veli/vasi, reşit olmayan çocuğunun bilgilerinin kendi onayı olmadan işlendiğini düşünüyorsa aşağıdaki iletişim adresinden verilerin silinmesini talep edebilir.</p>"], ["9. Kullanıcı Hakları (KVKK m.11)", "<p>6698 sayılı Kişisel Verilerin Korunması Kanunu’nun 11. maddesi uyarınca geliştiriciye başvurarak aşağıdaki haklara sahipsiniz:</p><ul><li>Kişisel verilerinizin işlenip işlenmediğini öğrenme,</li><li>İşlenmişse buna ilişkin bilgi talep etme,</li><li>İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme,</li><li>Yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme,</li><li>Eksik veya yanlış işlenmişse düzeltilmesini isteme,</li><li>Şartların oluşması halinde silinmesini veya yok edilmesini isteme,</li><li>Düzeltme/silme işlemlerinin aktarıldığı üçüncü kişilere bildirilmesini isteme,</li><li>İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle aleyhinize bir sonucun ortaya çıkmasına itiraz etme,</li><li>Kanuna aykırı işleme nedeniyle zarara uğramanız halinde zararın giderilmesini talep etme.</li></ul>"], ["10. Sorumluluk Sınırı ve Değişiklikler", "<p>Sınav Takip bireysel olarak geliştirilen bir yardımcı araçtır; resmi sınav kurumlarıyla (ÖSYM, MEB vb.) herhangi bir bağlantısı yoktur. Uygulama içi analizler ve hesaplamalar bilgilendirme amaçlıdır. Geliştirici; bakım, güvenlik veya geliştirme süreçleri kapsamında uygulamayı güncelleyebilir, erişimi geçici olarak kısıtlayabilir veya hizmeti sonlandırabilir. Bu sözleşme ve gizlilik politikasında önemli bir değişiklik yapılması halinde kullanıcılar uygulama içi bildirim veya kayıtlı e-posta adresi üzerinden bilgilendirilir.</p>"], ["11. İletişim", "<p>Veri güvenliği, KVKK kapsamındaki haklarınız, hesap silme talepleriniz ve her türlü soru/geri bildiriminiz için iletişim adresi:</p><p>E-posta: appdesteksinav@gmail.com</p>"], ["Not", "<p>Bu metin genel bilgilendirme amaçlı bir taslaktır. Hukuki danışmanlık yerine geçmez.</p>"]])}
+const privacy=terms;
 function intro(){modal(`<h1>Kısaca nasıl kullanılır?</h1>
 <div class="card"><b>Denemeler</b><p class="mu">Doğru ve yanlış sayını gir; net otomatik hesaplanır (Net = Doğru − Yanlış ÷ 4). Yanlış yaptığın konuları işaretle.</p></div>
 <div class="card"><b>Program</b><p class="mu">Saat aralığını söyle, haftalık tabloyu uygulama hazırlasın. Haftada bir gün dinlenme günüdür.</p></div>
@@ -286,7 +392,7 @@ return `<h2>Bugün</h2><div class="card" style="padding:6px 18px"><div class="ro
 function home(){const e=sorted(),l=e[e.length-1],pr=e.length>1?e[e.length-2]:null,w=warns().slice(0,2),u=S.user,df=l&&pr?r1(total(l)-total(pr)):null;
 const td=dateStr();
 const tile=(ic_,t,f)=>`<button class="tile" onclick="${f}"><span class="ti">${ic(ic_,22)}</span>${t}</button>`;
-return `<div class="mu" id="hdate">${td}</div><h1 style="margin-top:2px">${greet()}, ${esc(u.name)}</h1>
+return `${isAdm()?'<button class="btn" style="width:100%;margin-bottom:14px" onclick="adGo()">Admin paneli</button>':''}<div class="mu" id="hdate">${td}</div><h1 style="margin-top:2px">${greet()}, ${esc(u.name)}</h1>
 ${goalsCard()}<div class="card hero" data-tour="home-card"><div class="row sp"><span class="mu">Son deneme</span>${df!==null?`<span class="pill" style="color:${df>=0?'var(--ac)':'var(--er)'}">${df>=0?'▲':'▼'} ${Math.abs(df)}</span>`:''}</div>
 <div style="font-size:44px;font-weight:700;line-height:1.1;margin:6px 0 2px">${l?total(l):'—'}</div><div class="mu">${l?esc(l.name)+' · toplam net':'Henüz deneme yok'}</div>
 ${l?chart():'<button class="btn" style="margin-top:18px;width:100%" onclick="exForm()">İlk denemeni ekle</button>'}</div>
@@ -483,7 +589,7 @@ const ul=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
 const vlink=(n,t,l)=>`<a class="btn s g" style="text-decoration:none;margin-top:10px" target="_blank" rel="noopener" href="${ytUrl(n,t||'',ph(n))}">${ic('play',16)}${l||'Video bul'}</a>`;
 function cData(){const ex=sorted(),res=subs().map(a=>coachSub(a[0],a[1])).filter(Boolean).sort((a,b)=>b.sc-a.sc),pr=res.filter(r=>r.sc>=1.5).slice(0,4),rest=res.filter(r=>!pr.includes(r)),sum=pr.reduce((a,r)=>a+r.sc,0),sh=pr.map(r=>Math.round(85*r.sc/sum/5)*5),bak=Math.max(0,100-sh.reduce((a,b)=>a+b,0)),tot=ex.map(total);
 return{ex,res,pr,rest,sh,bak,tot,tt:trendOf(tot,1)}}
-const bCap=()=>`<b>Neler yapabilirim?</b>${ul(['Netlerini ve doğru / yanlış / boş dağılımını analiz ederim','Hedefine ne kadar uzak olduğunu hesaplarım','Hangi derse ne kadar ağırlık vermen gerektiğini söylerim','Netinin düşüşte mi yükselişte mi olduğunu gösteririm','Tekrar eden hatalarını bulur, video öneririm','Uygulamayı tanıtır, nerede ne olduğunu ve nasıl kullanılacağını anlatırım','Süre ve soru hızını yorumlarım'])}<b>Yetkim</b>${ul(['Yalnızca bu uygulamadaki deneme, hedef ve yanlış konu bilgilerini okurum','Hiçbir şeyi değiştirmem ya da silmem','Verilerini internete göndermem, hesaplamayı telefonunda yaparım','Bir ekranı açmam gerekirse sana düğme gösteririm, sen basarsın'])}Aşağıdaki başlıklardan birini seç ya da yaz: <i>"analiz yap"</i>.`;
+const bCap=()=>`<b>Neler yapabilirim?</b>${ul(['Netlerini ve doğru / yanlış / boş dağılımını analiz ederim','Hedefine ne kadar uzak olduğunu hesaplarım','Hangi derse ne kadar ağırlık vermen gerektiğini söylerim','Netinin düşüşte mi yükselişte mi olduğunu gösteririm','Tekrar eden hatalarını bulur, video öneririm','Uygulamayı tanıtır, nerede ne olduğunu ve nasıl kullanılacağını anlatırım','Süre ve soru hızını yorumlarım'])}<b>Yetkim</b>${ul(['Yalnızca bu uygulamadaki deneme, hedef ve yanlış konu bilgilerini okurum','Hiçbir şeyi değiştirmem ya da silmem','Analiz hesaplamasını telefonunda yaparım','Bir ekranı açmam gerekirse sana düğme gösteririm, sen basarsın'])}Aşağıdaki başlıklardan birini seç ya da yaz: <i>"analiz yap"</i>.`;
 function bGenel(d){const l=d.tot[d.tot.length-1],g={up:'yükselişte',down:'düşüşte',flat:'sabit seyrediyor'}[d.tt.k];
 return `<b>Genel durum</b><br>${d.ex.length} denemene baktım. ${g?`Toplam netin ${g}.`:'Eğilim görmek için en az iki deneme gerekir.'} Son toplam net <b>${r1(l)}</b>, ortalama ${r1(mean(d.tot))}, en iyi ${r1(Math.max(...d.tot))}.`}
 function bPrio(d){if(!d.pr.length)return `<b>Ağırlık sırası</b><br>Belirgin bir öncelik görünmüyor: derslerin hedefe yakın ya da net eğilimin olumlu.`;
@@ -498,8 +604,8 @@ const bPlan=d=>d.pr.length?`<b>Haftalık çalışma payı önerisi</b>${ul(d.pr.
 function bVid(d){const fr=freq().filter(x=>x.c>=2).slice(0,2);if(!d.pr.length&&!fr.length)return `<b>Video önerisi</b><br>Öncelikli bir ders ya da tekrar eden hata görünmüyor. Videolar sekmesinden istediğin konuyu arayabilirsin.`;
 return `<b>Video önerileri</b>`+d.pr.slice(0,3).map(r=>`<div style="margin-top:10px">${esc(r.n)} ${vlink(r.n,'','Genel tekrar')}</div>`).join('')+fr.map(x=>`<div style="margin-top:10px">${esc(x.d)} · ${esc(x.t)} ${vlink(x.d,x.t,'Konu videosu')}</div>`).join('')}
 const FAQ=[
-{q:`Verilerim nerede saklanıyor?`,a:`Tüm deneme, hedef, program ve not verilerin yalnızca bu telefonda, uygulamanın kendi alanında saklanır. Hiçbir sunucuya gönderilmez. Geri bildirim gönderirsen yalnızca yazdığın mesaj, senin onayınla e-posta uygulaman üzerinden bize ulaşır.`,k:['nerede sakl','sunucu','saklan','kimse gor','baskalari','gizlilik'],g:'prof',gl:'Profil'},
-{q:`Telefonumu değiştirirsem verilerim ne olur?`,a:`Veriler cihazında durduğu için otomatik taşınmaz. Eski telefonda Profil → Yedek ve veri → Tam yedek al, dosyayı yeni telefona gönder, yeni telefonda Yedekten yükle de. Tam yedek notları ve fotoğrafları da içerir.`,k:['telefon degis','yeni telefon','tasi','aktar','telefonumu'],g:'prof',gl:'Profil'},
+{q:`Verilerim nerede saklanıyor?`,a:`Hesap bilgilerin (ad, e-posta, sınav) sunucuda saklanır. Deneme, hedef, program ve süre kayıtların hesabına eşitlenir; notlar ve fotoğraflar yalnızca bu telefonda durur. Ayrıntılar Kullanıcı Sözleşmesi ve Gizlilik metninde.`,k:['nerede sakl','sunucu','saklan','kimse gor','baskalari','gizlilik'],g:'prof',gl:'Profil'},
+{q:`Telefonumu değiştirirsem verilerim ne olur?`,a:`Yeni telefonda giriş yapınca kayıtların gelir. Notlar ve fotoğraflar için eski telefonda Profil → Yedek ve veri → Tam yedek al, dosyayı yeni telefona gönder, yeni telefonda Yedekten yükle de. Tam yedek notları ve fotoğrafları da içerir.`,k:['telefon degis','yeni telefon','tasi','aktar','telefonumu'],g:'prof',gl:'Profil'},
 {q:`Yedeği nasıl alırım, nasıl geri yüklerim?`,a:`Profil → Yedek ve veri bölümünde Hızlı yedek (notlar hariç) ya da Tam yedek (notlar ve fotoğraflar dahil) alabilirsin; dosyayı Paylaş / kaydet ile Drive, WhatsApp ya da dosyalara kaydet. Geri yüklemek için aynı bölümde Yedekten yükle'ye bas ve dosyayı seç. Uygulamadan çıkarken otomatik yedek de alınır.`,k:['yedek','yedekle','geri yukle'],g:'prof',gl:'Profil'},
 {q:`Uygulamayı güncellersem verilerim silinir mi?`,a:`Hayır. Yeni sürümü eskisinin üzerine kurarsan kayıtların korunur. Yine de güncellemeden önce Tam yedek almanı öneririm. Uygulamayı silip yeniden kurarsan veriler gider.`,k:['guncelle','silinir mi','guncelleme','yeni surum']},
 {q:`Net nasıl hesaplanıyor?`,a:`Net = Doğru − Yanlış ÷ 4. Boş sorular neti etkilemez. Örneğin 20 doğru, 8 yanlış → 20 − 2 = 18 net.`,k:['net nasil','hesaplan','formul','4 yanlis']},
@@ -509,16 +615,16 @@ const FAQ=[
 {q:`Hatırlatıcılar (bildirimler) gelmiyor, ne yapmalıyım?`,a:`Profil → Hatırlatıcılar anahtarının açık ve telefon bildirim izninin verilmiş olduğunu kontrol et; programında dolu hücreler olmalı. Bazı telefonlarda (örneğin Xiaomi) pil tasarrufu uygulamayı kısıtlayabilir: Ayarlar → Uygulamalar → Sınav Takip → Pil ve Otomatik başlatma bölümünden kısıtlamayı kaldır. Test bildirimi düğmesiyle deneyebilirsin.`,k:['hatirlatici','bildirim','gelmiyor'],g:'prof',gl:'Profil'},
 {q:`Not defterine kaç fotoğraf ekleyebilirim?`,a:`Toplam 100 fotoğraf. Fotoğraflar küçültülüp sıkıştırılarak telefonda saklanır. Kamera ya da galeriden ekleyebilirsin.`,k:['fotograf','kac not','not defter'],g:'notes',gl:'Notlara git'},
 {q:`Konu videoları nasıl bulunuyor?`,a:`Videolar sekmesinde ders ve konu seçip bir hoca seçersin; uygulama o konuyu YouTube'da aratır. İnternet gerekir. Hangi hocanın en çok izlendiğini ölçmez, seçimi sen yaparsın.`,k:['video nasil','videolar','youtube','hoca'],g:'vids',gl:'Videolara git'},
-{q:`Koç yapay zekâ mı, nasıl analiz yapıyor?`,a:`Koç şu an telefonda çalışan kural tabanlı bir analiz sistemidir. Netlerinin eğilimini, hedefe uzaklığını, doğru / yanlış / boş dağılımını ve tekrar eden hataları hesaplar. Üretken bir yapay zekâ değildir ve verilerini internete göndermez.`,k:['yapay zeka','koc nasil','koc ai','koc calis'],g:'study',gl:'Koç'},
+{q:`Koç yapay zekâ mı, nasıl analiz yapıyor?`,a:`Koç şu an telefonda çalışan kural tabanlı bir analiz sistemidir. Netlerinin eğilimini, hedefe uzaklığını, doğru / yanlış / boş dağılımını ve tekrar eden hataları hesaplar. Üretken bir yapay zekâ değildir; hesaplamayı telefonunda yapar.`,k:['yapay zeka','koc nasil','koc ai','koc calis'],g:'study',gl:'Koç'},
 {q:`Süre tutma ve hız analizi nasıl çalışır?`,a:`Süre sekmesinde sayaçla çalışma süreni tutarsın. Hız analizinde çözdüğün soru sayısını ve süreni yazarsın; uygulama soru başına süreni, sınav formatındaki ideal süreyle karşılaştırır. Sınav formatı genel bir varsayımdır, resmî kılavuza göre değiştirebilirsin.`,k:['sure tut','hiz analiz','sayac','kronometre'],g:'time',gl:'Süre'},
-{q:`Başka cihazdan giriş yapabilir miyim?`,a:`Hesap ya da giriş sistemi yoktur; veriler yalnızca bulunduğu telefondadır. Başka cihaza geçmek için Tam yedek alıp yeni cihazda yükleyebilirsin.`,k:['baska cihaz','giris yap','hesap','kayit ol','sifre']},
+{q:`Başka cihazdan giriş yapabilir miyim?`,a:`Evet, aynı e-posta ve şifreyle giriş yapabilirsin. Deneme, hedef, program ve süre kayıtların gelir; notlar ve fotoğraflar için Tam yedek al.`,k:['baska cihaz','giris yap','hesap','kayit ol','sifre']},
 {q:`Temayı ya da rengi nasıl değiştiririm?`,a:`Profil → Görünüm bölümünden Açık, Koyu ya da Otomatik modu ve dört renk paletinden birini seçebilirsin.`,k:['tema','renk','karanlik','koyu mod','palet'],g:'prof',gl:'Profil'},
 {q:`Verilerimi nasıl silerim?`,a:`Profil → Tehlikeli alan → Tüm verileri sil. Bu işlem geri alınamaz; silmeden önce yedek alabilirsin.`,k:['verilerimi sil','hepsini sil','sifirla']},
 {q:`Dinlenme günü neden zorunlu?`,a:`Düzenli dinlenmenin çalışma verimi için önemli olduğu fikriyle haftada bir gün dinlenme günü ayrılır. Günü Program sekmesinden değiştirebilirsin ama kaldıramazsın.`,k:['dinlenme gunu','neden dinlen'],g:'sched',gl:'Programa git'},
-{q:`Geri bildirimime ne zaman dönülür?`,a:`Geri bildirim formu mesajını e-posta uygulaman üzerinden gönderir. Şikayetlere 3 saat içinde ilgilenilmesi hedeflenir, gerekirse sana geri dönülür. Cevap e-postası spam klasörüne düşebilir, onu da kontrol et.`,k:['geri bildirim','sikayet','geri donus','iletisim']}];
+{q:`Geri bildirimime ne zaman dönülür?`,a:`Geri bildirim formu mesajını doğrudan bize gönderir. Şikayetlere 3 saat içinde ilgilenilmesi hedeflenir, gerekirse sana geri dönülür. Cevap e-postası spam klasörüne düşebilir, onu da kontrol et.`,k:['geri bildirim','sikayet','geri donus','iletisim']}];
 const faqFind=q=>{const r=FAQ.map(f=>({f,s:f.k.filter(w=>(' '+q).includes(' '+w)).length})).sort((a,b)=>b.s-a.s)[0];return r&&r.s>=1?r.f:null};
-const bTanit=()=>`<b>Sınav Takip</b> · Eraslan Education<br>Deneme netlerini kaydedip grafikte izlediğin, hedef koyduğun, programını otomatik hazırlattığın, notlarını tuttuğun ve çalışma sürenle soru hızını analiz ettiğin sınav hazırlık uygulaması. Veriler telefonunda kalır.${ul(['Deneme ve net takibi (YKS, KPSS, DGS, ALES, LGS, YDS)','Ders başına hedef net ve ilerleme','Otomatik ders ve çalışma programı, hatırlatıcılar','Not defteri: yazı ve fotoğraf','Süre sayacı ve soru hızı analizi','Koç: veriye dayalı analiz ve tavsiye','Konu videosu önerileri'])}<button class="btn s g" style="margin-top:6px" onclick="tour(0)">Gezintiyi başlat</button>`;
-const bYat=()=>`<b>Yatırımcı özeti</b> · Sınav Takip v${VER}${ul(['Sorun: Öğrenciler deneme sonuçlarını, programlarını ve eksik konularını farklı yerlerde tutuyor; neye çalışacaklarını veriye bakarak göremiyor.','Çözüm: Tek uygulamada net takibi, hedef, otomatik program, not, süre / hız analizi ve Koç analizi.','Fark: Veriler cihazda tutulur (sunucu yok, gizlilik güçlü, işletme maliyeti düşük); internetsiz çalışır; Türkiye sınav formatlarına göre kurulu.','Durum: Çalışan Android sürümü var; hesap sistemi yok.'])}<b>Seçenekler (karar verilmedi, öneri):</b>${ul(['Gelir modeli: ek özellikler için premium sürüm ya da kurum / dershane lisansı','Yol haritası: cihazlar arası eşitleme, üretken yapay zekâ destekli Koç, iOS sürümü'])}<b>Dürüst sınırlar:</b>${ul(['Koç şu an kural tabanlı bir analiz sistemidir, üretken yapay zekâ değildir','Elimde kullanıcı sayısı gibi ölçüm verisi yok; bu yüzden pazar ya da büyüme iddiası öne sürmüyorum'])}`;
+const bTanit=()=>`<b>Sınav Takip</b> · ERS Education<br>Deneme netlerini kaydedip grafikte izlediğin, hedef koyduğun, programını otomatik hazırlattığın, notlarını tuttuğun ve çalışma sürenle soru hızını analiz ettiğin sınav hazırlık uygulaması. Kayıtların hesabına eşitlenir.${ul(['Deneme ve net takibi (YKS, KPSS, DGS, ALES, LGS, YDS)','Ders başına hedef net ve ilerleme','Otomatik ders ve çalışma programı, hatırlatıcılar','Not defteri: yazı ve fotoğraf','Süre sayacı ve soru hızı analizi','Koç: veriye dayalı analiz ve tavsiye','Konu videosu önerileri'])}<button class="btn s g" style="margin-top:6px" onclick="tour(0)">Gezintiyi başlat</button>`;
+const bYat=()=>`<b>Yatırımcı özeti</b> · Sınav Takip v${VER}${ul(['Sorun: Öğrenciler deneme sonuçlarını, programlarını ve eksik konularını farklı yerlerde tutuyor; neye çalışacaklarını veriye bakarak göremiyor.','Çözüm: Tek uygulamada net takibi, hedef, otomatik program, not, süre / hız analizi ve Koç analizi.','Fark: İnternetsiz de çalışır, bağlanınca eşitler; Türkiye sınav formatlarına göre kurulu.','Durum: Çalışan Android sürümü ve hesap sistemi var.'])}<b>Seçenekler (karar verilmedi, öneri):</b>${ul(['Gelir modeli: ek özellikler için premium sürüm ya da kurum / dershane lisansı','Yol haritası: cihazlar arası eşitleme, üretken yapay zekâ destekli Koç, iOS sürümü'])}<b>Dürüst sınırlar:</b>${ul(['Koç şu an kural tabanlı bir analiz sistemidir, üretken yapay zekâ değildir','Elimde kullanıcı sayısı gibi ölçüm verisi yok; bu yüzden pazar ya da büyüme iddiası öne sürmüyorum'])}`;
 function bHiz(){const st=tStats(),l=S.plog[S.plog.length-1];if(!S.tlog.length&&!l)return `Henüz süre ya da hız verin yok. Süre sekmesinde sayaç tutabilir, soru hızını analiz ettirebilirsin.<br><button class="btn s g" style="margin-top:10px" onclick="go('time')">Süre sekmesi</button>`;
 return `<b>Süre ve hız</b>${ul([`Bu hafta ${hm(st.wk)}, bugün ${hm(st.td)} çalıştın.`,l?`Son hız analizin (${l.subj}): soru başına ${r1(l.pace)} sn, ${vOf(l.ratio).toLowerCase()}.`:'Henüz hız analizi yapmadın.'])}<button class="btn s g" style="margin-top:6px" onclick="go('time')">Süre sekmesi</button>`}
 function cAnswer(t){const q=nz(t),nod=`Henüz deneme verin yok. Denemeler sekmesinden ilk denemeni ekle, sonra analiz yapabilirim.<br><button class="btn s g" style="margin-top:10px" onclick="exForm()">Deneme ekle</button>`;
@@ -601,18 +707,19 @@ const sec=(id,icn,t,sub,body,tr)=>`<details class="acc" ${tr?`data-tour="${tr}"`
 const pal=Object.entries(PAL).map(([k,v])=>{const P=palOf(k,document.documentElement.dataset.t);return `<button class="sw ${S.pal===k?'on':''}" onclick="setPal('${k}')"><span class="dots"><i style="background:${P.bg}"></i><i style="background:${P.sf2}"></i><i style="background:${P.ac}"></i></span>${v.n}</button>`}).join('');
 return `<div class="row" style="gap:14px;margin-bottom:4px"><div style="width:54px;height:54px;border-radius:50%;background:var(--sf2);color:var(--ac);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700">${esc((u.name[0]||'?').toUpperCase())}</div><div><h1 style="margin:0">${esc(u.name)}</h1><div class="mu">${esc(u.exam)} · ${esc(u.track)}</div></div></div>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px">${st(ex.length,'deneme')}${st(best,'en iyi net')}${st(lb,'son yedek')}</div>
-${sec('bil','user','Bilgilerim','Ad, e-posta, sınav ve bölüm',`<label style="margin-top:0">Ad</label><input id="pn" value="${esc(u.name)}"><label>E-posta (yalnızca iletişim için)</label><input id="pm" type="email" inputmode="email" value="${esc(u.email||'')}"><label>Hedef sınav</label><select id="pe" onchange="fillTr('pe','pt')">${opts(EXAMS,u.exam)}</select><label>Bölüm / alan</label><select id="pt">${opts(trk(u.exam),u.track)}</select><button class="btn" style="width:100%;margin-top:16px" onclick="pSave()">Kaydet</button>`)}
+${sec('bil','user','Bilgilerim','Ad, e-posta, sınav ve bölüm',`<label style="margin-top:0">Ad</label><input id="pn" value="${esc(u.name)}"><label>E-posta (giriş adresin)</label><input id="pm" type="email" readonly value="${esc(u.email||'')}"><label>Hedef sınav</label><select id="pe" onchange="fillTr('pe','pt')">${opts(EXAMS,u.exam)}</select><label>Bölüm / alan</label><select id="pt">${opts(trk(u.exam),u.track)}</select><button class="btn" style="width:100%;margin-top:16px" onclick="pSave()">Kaydet</button>`)}
 ${sec('gor','target','Görünüm','Mod ve renk paleti',`<label style="margin-top:0">Mod</label><select onchange="S.theme=this.value;save();render()"><option value="auto"${S.theme==='auto'?' selected':''}>Otomatik (cihaz ayarı)</option><option value="dark"${S.theme==='dark'?' selected':''}>Koyu</option><option value="light"${S.theme==='light'?' selected':''}>Açık</option></select><label>Renk paleti</label><div class="pal">${pal}</div>`,'pf-theme')}
 ${sec('hat','clock','Hatırlatıcılar',S.rem.on?'Açık':'Kapalı',`<div class="row sp"><div><b>Program hatırlatıcıları</b><div class="mu">Ders ve çalışma saatinden önce bildirim</div></div><button class="sw2 ${S.rem.on?'on':''}" aria-label="Aç / kapat" onclick="remToggle(${!S.rem.on})"><i></i></button></div>
 ${S.rem.on?`<label>Kaç dakika önce?</label><select onchange="remSet('lead',+this.value)">${[5,10,15,30,60].map(v=>`<option value="${v}"${(+S.rem.lead||10)===v?' selected':''}>${v} dakika</option>`).join('')}</select><div class="row" style="align-items:flex-start;margin-top:16px"><input type="checkbox" style="width:20px;min-height:0;margin-top:3px" ${S.rem.motiv!==false?'checked':''} onchange="remSet('motiv',this.checked)"><span style="font-size:14px">Teşvik edici kısa mesajlar ekle</span></div><button class="btn g s" style="margin-top:16px" onclick="remTest()">Test bildirimi gönder</button>`:''}
 <p class="mu" style="margin-top:14px">${isNat()?'Bildirimler uygulama kapalıyken de gelir.':'Bu sürümde bildirimler yalnızca uygulama açıkken ya da arka planda canlıyken gelir.'}</p>`,'pf-rem')}
 ${sec('reh','book','Rehber','Uygulamayı gez',`<p class="mu">Uygulamayı baştan ya da istediğin bölümden yeniden gez.</p><button class="btn" style="width:100%;margin:10px 0 6px" onclick="tour(0)">Rehberi baştan başlat</button><div>${gd.map(g=>`<button class="chip" style="border:0;color:var(--tx);cursor:pointer;font:inherit;font-size:13px" onclick="tour(${g[1]})">${g[0]}</button>`).join('')}</div>`,'pf-guide')}
-${sec('geri','note','Geri bildirim ve destek','Şikayet ve öneri',`<p class="mu">Şikayetlerine 3 saat içinde ilgilenilmesi hedeflenir; gerekirse sana geri dönülür.</p><div class="row" style="gap:10px;margin-top:12px"><button class="btn g" style="flex:1" onclick="faqOpen()">Sık sorulan sorular</button><button class="btn" style="flex:1" onclick="fbOpen()">Geri bildirim</button></div><p class="mu" style="margin-top:12px">Doğrudan yazmak istersen: <b style="color:var(--tx)">eraslaniskender2@gmail.com</b></p>`,'pf-feedback')}
-${sec('yed','down','Yedek ve veri','Yedek al, geri yükle',`<p class="mu" style="margin-bottom:12px">Veriler yalnızca bu cihazda saklanır. Hızlı yedek notları içermez; notlar ve fotoğraflar için Tam yedek'i kullan.</p><label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;color:var(--tx)"><input type="checkbox" style="width:auto" ${S.auto?'checked':''} onchange="S.auto=this.checked;save()">Uygulamadan çıkınca otomatik yedek al</label><p class="mu" id="ps" style="margin-bottom:12px"></p><div class="row wr"><button class="btn g s" onclick="bk()">${ic('down')}Hızlı yedek</button><button class="btn g s" onclick="bkFull()">${ic('down')}Tam yedek</button><button class="btn g s" onclick="rsForm()">${ic('up')}Yedekten yükle</button><button class="btn g s" onclick="snapForm()">Otomatik yedekler</button></div>`,'pf-data')}
-${sec('hak','book','Hakkında','Sürüm '+VER,`<p style="margin:0"><b>Sınav Takip</b> · Eraslan Education</p><p class="mu" style="margin:6px 0 12px">Sürüm ${VER}</p><div class="row wr"><button class="btn g s" onclick="showNews(true)">Yenilikleri gör</button><button class="btn g s" onclick="privacy()">Gizlilik bilgilendirmesi</button></div>`)}
-${sec('teh','trash','Tehlikeli alan','Tüm verileri sil',`<p class="mu">Tüm denemeler, programlar, notlar ve profil kalıcı olarak silinir.</p><button class="btn d" style="margin-top:6px" onclick="rs()">${ic('trash')}Tüm verileri sil</button>`)}`}
+${sec('geri','note','Geri bildirim ve destek','Şikayet ve öneri',`<p class="mu">Şikayetlerine 3 saat içinde ilgilenilmesi hedeflenir; gerekirse sana geri dönülür.</p><div class="row" style="gap:10px;margin-top:12px"><button class="btn g" style="flex:1" onclick="faqOpen()">Sık sorulan sorular</button><button class="btn" style="flex:1" onclick="fbOpen()">Geri bildirim</button></div><p class="mu" style="margin-top:12px">Doğrudan yazmak istersen: <b style="color:var(--tx)">appdesteksinav@gmail.com</b></p>`,'pf-feedback')}
+${sec('yed','down','Yedek ve veri','Yedek al, geri yükle',`<p class="mu" style="margin-bottom:12px">Kayıtların hesabına eşitlenir; notlar ve fotoğraflar yalnızca bu telefonda kalır. Onlar için Tam yedek al.</p><p class="mu" id="syn" style="margin-bottom:12px">${syncMsg}</p><label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;color:var(--tx)"><input type="checkbox" style="width:auto" ${S.auto?'checked':''} onchange="S.auto=this.checked;save()">Uygulamadan çıkınca otomatik yedek al</label><p class="mu" id="ps" style="margin-bottom:12px"></p><div class="row wr"><button class="btn g s" onclick="bk()">${ic('down')}Hızlı yedek</button><button class="btn g s" onclick="bkFull()">${ic('down')}Tam yedek</button><button class="btn g s" onclick="rsForm()">${ic('up')}Yedekten yükle</button><button class="btn g s" onclick="snapForm()">Otomatik yedekler</button></div>`,'pf-data')}
+${sec('hak','book','Hakkında','Sürüm '+VER,`<p style="margin:0"><b>Sınav Takip</b> · ERS Education</p><p class="mu" style="margin:6px 0 12px">Sürüm ${VER}</p><div class="row wr"><button class="btn g s" onclick="showNews(true)">Yenilikleri gör</button><button class="btn g s" onclick="terms()">Kullanıcı Sözleşmesi ve Gizlilik</button></div>`)}
+<div class="row" style="margin:12px 0"><button class="btn g" style="flex:1" onclick="logout()">Çıkış yap</button></div>
+${sec('teh','trash','Tehlikeli alan','Tüm verileri sil',`<p class="mu">Tüm denemeler, programlar, notlar ve profil kalıcı olarak silinir.</p><button class="btn d" style="margin-top:6px" onclick="rs()">${ic('trash')}Tüm verileri sil</button><button class="btn d" style="margin-top:6px" onclick="delAccount()">${ic('trash')}Hesabımı sil</button>`)}`}
 /* ---------- geri bildirim ---------- */
-const MAIL='eraslaniskender2@gmail.com',VER='1.1.0';
+const MAIL='appdesteksinav@gmail.com',VER='1.1.0';
 let fb={t:'Öneri'};
 function faqList(q){const n=nz(q||''),L=FAQ.filter(f=>!n||nz(f.q+' '+f.a).includes(n)||f.k.some(w=>(' '+n).includes(' '+w)));
 return L.length?L.map(f=>`<details class="acc" style="border-radius:16px"><summary style="padding:14px 16px"><b style="flex:1">${esc(f.q)}</b><span class="chev">${ic('chevD',18)}</span></summary><div class="accb" style="padding:0 16px 16px"><p class="mu" style="font-size:15px">${esc(f.a)}</p>${f.g?`<button class="btn s g" style="margin-top:10px" onclick="closeM();go('${f.g}')">${f.gl||'Git'}</button>`:''}</div></details>`).join(''):'<div class="card mu">Eşleşen soru bulunamadı. Geri bildirim formundan sorabilirsin.</div>'}
@@ -628,21 +735,22 @@ modal(`<div class="row sp"><h1>Geri bildirim</h1><button class="btn d" onclick="
 <label>Uygulamadan memnuniyetin <span class="mu">(isteğe bağlı)</span></label><div>${ch(['1','2','3','4','5'],fb.rate,'fb.rate')}</div>
 <label>Cevap için e-postan</label><input id="fe" type="email" inputmode="email" value="${esc(em)}">
 <div class="row" style="align-items:flex-start;margin-top:14px"><input type="checkbox" id="fd" style="width:20px;min-height:0;margin-top:3px" ${fb.dev===false?'':'checked'}><span style="font-size:14px">Uygulama sürümü ve cihaz bilgisini ekle <span class="mu">(hatayı çözmeye yardım eder)</span></span></div>
-<div class="card" style="margin-top:14px"><p class="mu">Gönder'e basınca mesajın e-posta uygulamanda hazır açılır, göndermek için senin onayın gerekir. Cevap e-postası spam klasörüne düşebilir, onu da kontrol et.</p></div>
+<div class="card" style="margin-top:14px"><p class="mu">Gönder'e basınca mesajın doğrudan bize ulaşır. Cevap e-postası spam klasörüne düşebilir, onu da kontrol et.</p></div>
 <div class="err" id="fer"></div>
 <div class="row stk"><button class="btn g" style="flex:1" onclick="closeM()">Vazgeç</button><button class="btn g" style="flex:1" onclick="fbCopy()">Kopyala</button><button class="btn" style="flex:1" onclick="fbGo()">Gönder</button></div>`);fbSug()}
 function fbCheck(){const m=(fb.msg||'').trim(),e=(fb.em||'').trim();return m.length<10?'Mesajın en az 10 karakter olsun.':!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)?'Cevap alabilmem için geçerli bir e-posta yaz.':''}
 function fbText(){const u=S.user||{};const sub=`[Sınav Takip] ${fb.t} - ${u.name||'Kullanıcı'}`;
 let body=`Tür: ${fb.t}\nEkran: ${fb.scr||'Genel'}\nAd: ${u.name||''}\nCevap e-postası: ${(fb.em||'').trim()}\nSınav / bölüm: ${u.exam||''} / ${u.track||''}\n${fb.rate?'Memnuniyet: '+fb.rate+' / 5\n':''}\nMesaj:\n${(fb.msg||'').trim()}\n`;
 if(fb.dev!==false)body+=`\n--\nUygulama: Sınav Takip v${VER}\nCihaz: ${(navigator.userAgent||'').slice(0,160)}\n`;return{sub,body}}
-function fbGo(){fbSync();const er=fbCheck();if(er){$('#fer').textContent=er;return}const t=fbText();
-const a=document.createElement('a');a.href=`mailto:${MAIL}?subject=${encodeURIComponent(t.sub)}&body=${encodeURIComponent(t.body)}`;document.body.appendChild(a);a.click();a.remove();toast('E-posta uygulaman açılıyor…')}
+async function fbGo(){fbSync();const er=fbCheck();if(er){$('#fer').textContent=er;return}if(_abz)return;_abz=true;
+try{await api('/rest/v1/feedback',{method:'POST',body:{type:fb.t,screen:fb.scr||'Genel',message:fb.msg.trim().slice(0,1500),rating:fb.rate?+fb.rate:null,reply_email:fb.em.trim(),device:fb.dev===false?null:'v'+VER+' '+(navigator.userAgent||'').slice(0,160)}});fb={t:'Öneri'};closeM();toast('Geri bildirimin gönderildi')}
+catch(e){$('#fer').textContent='Gönderilemedi. '+errTr(e)}finally{_abz=false}}
 function copyTxt(v){const t=document.createElement('textarea');t.value=v;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(()=>toast('Kopyalandı'),()=>toast(ok?'Kopyalandı':'Kopyalanamadı'));else toast(ok?'Kopyalandı':'Kopyalanamadı')}
 function fbCopy(){fbSync();const er=fbCheck();if(er){$('#fer').textContent=er;return}const t=fbText();copyTxt(`Alıcı: ${MAIL}\nKonu: ${t.sub}\n\n${t.body}`)}
 function setPal(k){S.pal=k;save();render()}
 function pSave(){const n=$('#pn').value.trim(),m=$('#pm').value.trim();if(!n){toast('Ad boş olamaz.');return}if(m&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)){toast('Geçerli bir e-posta yaz.');return}
-const e=$('#pe').value,t=$('#pt').value,go2=()=>{S.user={...S.user,name:n,email:m,exam:e,track:t};cm={};save();render();toast('Profil güncellendi')};
+const e=$('#pe').value,t=$('#pt').value,go2=()=>{S.user={...S.user,name:n,email:m,exam:e,track:t};cm={};SES.p={...SES.p,name:n,exam:e,track:t};sesSave();save();render();api('/rest/v1/profiles?id=eq.'+SES.uid,{method:'PATCH',body:{name:n,exam:e,track:t}}).then(()=>toast('Profil güncellendi')).catch(()=>toast('Telefona kaydedildi, sunucuya gönderilemedi.'))};
 if(e!==S.user.exam&&S.exams.length)ask('Sınav türü değişiyor. Eski denemelerin korunur ama yeni ders listesiyle uyuşmayabilir.',go2,'Evet, değiştir');else go2()}
 function bk(){const j=JSON.stringify(S);modal(`<h1>Yedek</h1><p class="mu" style="margin:6px 0 10px">Dosya indirme telefonunda çalışmazsa metni kopyalayıp bir notta sakla; "Yedekten yükle" ile geri yükleyebilirsin.</p>
 <textarea id="bt" rows="6" readonly>${esc(j)}</textarea>
@@ -665,9 +773,9 @@ modal(`<h1>Tam yedek hazır</h1><p class="mu" style="margin:6px 0 14px">${ns.len
 catch(e){modal(`<h1>Yedek alınamadı</h1><p class="mu" style="margin:8px 0 14px">Bellek ya da depolama sorunu olabilir. Hızlı yedeği dene.</p><button class="btn g" style="width:100%" onclick="closeM()">Kapat</button>`)}}
 function rb(t){try{const d=JSON.parse(t);
 if(d&&d.state&&Array.isArray(d.notes)&&Array.isArray(d.state.exams)&&d.state.sched){const st=norm(d.state);
-nClear().then(()=>Promise.all(d.notes.map(n=>nPut({...n,photos:(n.photos||[]).map(d2b)})))).then(()=>{S=st;save();NL=null;_nl=false;_rt='';closeM();tab='home';render();toast('Tam yedek yüklendi')}).catch(()=>toast('Notlar yüklenemedi.'));return}
-if(!d||!Array.isArray(d.exams)||!d.sched)throw 0;S=norm(d);save();_rt='';closeM();tab='home';render();toast('Yedek yüklendi')}catch(e){toast('Geçersiz yedek.')}}
-function rs(){ask('Tüm denemelerin, programların ve profilin silinecek. Bu işlem geri alınamaz.',()=>{S=def();save();nClear().catch(()=>{});NL=null;_nl=false;try{localStorage.removeItem(CK)}catch(e){}CH=[];tab='home';render();toast('Tüm veriler silindi')},'Evet, hepsini sil')}
+nClear().then(()=>Promise.all(d.notes.map(n=>nPut({...n,photos:(n.photos||[]).map(d2b)})))).then(()=>{keepSync(()=>st);save();NL=null;_nl=false;_rt='';closeM();tab='home';render();toast('Tam yedek yüklendi')}).catch(()=>toast('Notlar yüklenemedi.'));return}
+if(!d||!Array.isArray(d.exams)||!d.sched)throw 0;keepSync(()=>norm(d));save();_rt='';closeM();tab='home';render();toast('Yedek yüklendi')}catch(e){toast('Geçersiz yedek.')}}
+function rs(){ask('Tüm denemelerin, programların ve notların bu telefondan ve hesabından silinecek. Bu işlem geri alınamaz.',()=>{keepSync(def);save();nClear().catch(()=>{});NL=null;_nl=false;try{localStorage.removeItem(CK)}catch(e){}CH=[];tab='home';render();toast('Tüm veriler silindi')},'Evet, hepsini sil')}
 /* ---------- kalıcı depolama, yedek hatırlatma, PWA ---------- */
 let _db=null,_dirty=false,_lastAuto=0,_sn=[];
 function snap(j,t){idb().then(d=>{const q=d.transaction('kv').objectStore('kv').get('snaps');q.onsuccess=()=>{let a=[];try{a=JSON.parse(q.result||'[]')}catch(e){}a.push({t,d:j});a=a.slice(-5);d.transaction('kv','readwrite').objectStore('kv').put(JSON.stringify(a),'snaps')}}).catch(()=>{})}
@@ -707,7 +815,7 @@ const TOUR=[
 ['prof','[data-tour=pf-rem]','Hatırlatıcılar','Anahtarı açınca ders ve çalışma saatinden önce bildirim gelir. Kaç dakika önce haber vereceğini ve teşvik mesajı isteyip istemediğini seçersin. Telefon bildirim izni isteyecek.'],
 ['prof','[data-tour=pf-guide]','Rehber','Bu rehberi istediğin zaman baştan ya da sadece merak ettiğin bölümden yeniden başlatabilirsin.'],
 ['prof','[data-tour=pf-feedback]','Geri bildirim','Şikayetini, önerini ya da bulduğun hatayı buradan yaz. Şikayetlere 3 saat içinde ilgilenilir, gerekirse sana geri dönülür.'],
-['prof','[data-tour=pf-data]','Yedek ve veri','Yedek al, yedekten yükle, otomatik yedekleri gör. Veriler yalnızca bu cihazda durduğu için arada yedek almayı unutma.']];
+['prof','[data-tour=pf-data]','Yedek ve veri','Yedek al, yedekten yükle, otomatik yedekleri gör. Notlar yalnızca bu telefonda durduğu için arada yedek almayı unutma.']];
 let _ti=0,_ton=false;
 function tour(i){_ton=true;_ti=i;closeM();tstep()}
 function tstep(){const s=TOUR[_ti];if(!s)return tend();tab=s[0];render();scrollTo(0,0);
@@ -751,7 +859,7 @@ try{const r=await F.readFile({path:'veri.json',directory:'DATA',encoding:'utf8'}
 async function shareFile(name,text){try{const F=NP('Filesystem'),Sh=NP('Share');await F.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});const u=await F.getUri({path:name,directory:'CACHE'});await Sh.share({title:'Sınav Takip yedeği',files:[u.uri],dialogTitle:'Yedeği kaydet veya gönder'})}catch(e){toast('Paylaşılamadı.')}}
 if(isNat()){mirrorRestore();
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="http"]'),B=NP('Browser');if(a&&B){e.preventDefault();B.open({url:a.href})}});
-const A=NP('App');if(A)A.addListener('backButton',()=>{if($$('pdfv')){pdfClose();return}if(document.querySelector('.ov')){closeM();return}if(_ton){tend();return}if(tab!=='home'){go('home');return}A.exitApp()});
+const A=NP('App');if(A)A.addListener('backButton',()=>{if($$('legal')){$$('legal').remove();return}if($$('pdfv')){pdfClose();return}if(document.querySelector('.ov')){closeM();return}if(_ton){tend();return}if(tab!=='home'){go('home');return}A.exitApp()});
 const L=LN();if(L)L.createChannel({id:'program',name:'Program hatırlatıcıları',description:'Ders ve çalışma saati bildirimleri',importance:4,visibility:1,vibration:true}).catch(()=>{})}
 addEventListener('resize',tpos);addEventListener('scroll',tpos,{passive:true});
 /* ---------- süre tutma ---------- */
@@ -791,28 +899,36 @@ L.push('Not: Karşılaştırma tüm sınavın ortalamasına göredir; matematik 
 S.plog.push({id:uid(),t:Date.now(),subj:hz.s,q,min:mn,d,pace,ratio,eq,em});if(S.plog.length>300)S.plog=S.plog.slice(-300);save();
 hz.res=`<div class="row sp"><b>Sonuç</b><span class="chip" style="margin:0">${vOf(ratio)}</span></div>${ul(L)}`;render()}
 /* ---------- sınav (PDF) ---------- */
-const FOLDER='Sinav.takip.deneme';
-const exRank=n=>{const x=nz(n);return /(^|[^a-z])tyt/.test(x)?0:/(^|[^a-z])ayt/.test(x)?1:/(^|[^a-z])ydt/.test(x)?2:3};
-const exSort=a=>a.slice().sort((p,q)=>exRank(p.name)-exRank(q.name)||p.name.localeCompare(q.name,'tr',{numeric:true,sensitivity:'base'}));
-let SAok=null;
-const SA=()=>{try{return (Capacitor.Plugins&&Capacitor.Plugins.StorageAccess)||Capacitor.registerPlugin('StorageAccess')}catch(e){return null}};
-async function saStatus(){if(!isNat())return null;try{const r=await SA().status();return !!r.granted}catch(e){return null}}
+const CATS=['TYT','AYT','YDT','Diğer'];
+const exRank=f=>{const i=CATS.indexOf(f.cat);return i<0?3:i};
+const exSort=a=>a.slice().sort((p,q)=>exRank(p)-exRank(q)||p.name.localeCompare(q.name,'tr',{numeric:true,sensitivity:'base'}));
 let exMsg='',_exBusy=false;
-const exRef=()=>{if(tab==='exam'&&!document.querySelector('.md'))render()};
-async function exSync(manual){if(!isNat()||_exBusy)return;_exBusy=true;exMsg='Klasör aranıyor…';exRef();
-try{let path=S.exm.folder,r=null;
-if(path&&!manual){try{r=await SA().sync({path})}catch(e){path=''}}
-if(!r){let f=await SA().find({name:FOLDER});if(!f.found)f=await SA().find({name:'Sınav.takip.deneme'});path=f.found?f.path:'';
-if(!path){S.exm.folder='';exMsg='“'+FOLDER+'” klasörü bulunamadı. Telefonda bu adla bir klasör oluşturup PDF dosyalarını içine koy, sonra Klasörü tara’ya bas.';save();return}
-exMsg='PDF dosyaları uygulamaya alınıyor…';exRef();r=await SA().sync({path})}
-S.exm.folder=path;S.exm.files=(r.files||[]).map(f=>({name:f.name,rel:f.rel,size:f.size,mtime:f.mtime,app:f.app}));S.exm.last=Date.now();
-const n=S.exm.files.length;exMsg=n?`${n} PDF hazır`+(r.added?`, ${r.added} yeni ya da güncellenen`:'')+(r.removed?`, ${r.removed} kaldırıldı`:''):'Klasör bulundu ama içinde PDF yok.';save()}
-catch(e){exMsg='Klasör okunamadı. Dosya erişim iznini kontrol et.'}
-finally{_exBusy=false;exRef()}}
-async function saRefresh(){SAok=await saStatus();if(SAok===true)exSync(false);else exRef()}
-async function saAsk(){try{await SA().request();toast('Açılan sayfada Sınav Takip için izni aç, sonra uygulamaya dön.')}catch(e){toast('İzin sayfası açılamadı.')}}
-async function askStorage(){if(!isNat()||!S.user||S.exm.asked)return;const g=await saStatus();SAok=g;if(g===true){exSync(false);return}if(g!==false)return;S.exm.asked=true;save();
-modal(`<h1>Sınav klasörü için dosya erişimi</h1><p class="mu" style="margin:8px 0 14px">Telefonundaki <b>${FOLDER}</b> klasörünü bulup içindeki sınav PDF'lerini uygulamaya almak için dosya erişim izni gerekiyor. Açılan ayar sayfasında <b>Sınav Takip</b> için "Tüm dosyalara erişime izin ver" anahtarını aç, sonra uygulamaya dön.</p><div class="row"><button class="btn g" style="flex:1" onclick="closeM()">Sonra</button><button class="btn" style="flex:1" onclick="closeM();saAsk()">İzin ver</button></div>`)}
+const exRef=()=>{if(tab==='exam'&&!document.querySelector('.md')&&!document.getElementById('pdfv'))render()};
+async function sbFile(path,o={}){const r=await fetch(SB+'/storage/v1/object/'+path,{method:o.method||'GET',headers:{apikey:SBK,Authorization:'Bearer '+await token(),...(o.type?{'Content-Type':o.type}:{})},body:o.body});if(!r.ok)throw{status:r.status};return r}
+const pdfGet=rel=>idbx('kv','readonly',o=>o.get('pdf:'+rel)).catch(()=>null);
+const pdfPut=(rel,b)=>idbx('kv','readwrite',o=>o.put(b,'pdf:'+rel)).catch(()=>{});
+const pdfDrop=rel=>idbx('kv','readwrite',o=>o.delete('pdf:'+rel)).catch(()=>{});
+const examList=()=>api('/rest/v1/exam_files?select=id,title,category,path,answer_key,duration_min,size,created_at&order=created_at.desc');
+async function exSync(){if(!SES||_exBusy)return;_exBusy=true;exMsg='Sınavlar alınıyor…';exRef();
+try{const a=await examList(),files=a.map(x=>({rel:x.id,name:x.title,cat:x.category,path:x.path,key:x.answer_key,dur:x.duration_min,size:x.size,mtime:Date.parse(x.created_at)}));
+S.exm.files.forEach(f=>{if(!files.some(n=>n.rel===f.rel))pdfDrop(f.rel)});S.exm.files=files;S.exm.last=Date.now();exMsg=files.length?files.length+' sınav hazır':'';localStore()}
+catch(e){exMsg='Liste yenilenemedi. İnternetini kontrol et.'}finally{_exBusy=false;exRef()}}
+/* ---------- admin: PDF yükleme ve geri bildirimler ---------- */
+let AX=null,AF=null,_up=false;
+async function adExtra(){try{AX=await examList()}catch(e){AX=[]}try{AF=await api('/rest/v1/feedback?select=type,screen,message,rating,reply_email,device,created_at&order=created_at.desc&limit=30')}catch(e){AF=[]}adShow()}
+function adShow(){const a=$('#axl'),b=$('#afl');if(a)a.innerHTML=axHtml();if(b)b.innerHTML=afHtml()}
+const axHtml=()=>AX===null?'<div class="mu">Yükleniyor…</div>':AX.length?AX.map((x,i)=>`<div class="row sp" style="padding:8px 0"><div style="min-width:0"><b style="word-break:break-word">${esc(x.title)}</b><div class="mu">${esc(x.category)} · ${x.answer_key?'anahtar var':'anahtar yok'}</div></div><button class="btn d" onclick="adExDel(${i})">${ic('trash')}Sil</button></div>`).join(''):'<div class="mu">Henüz sınav yüklenmedi.</div>';
+const afHtml=()=>AF===null?'<div class="card mu">Yükleniyor…</div>':AF.length?AF.map(f=>`<div class="card"><b>${esc(f.type)}</b> <span class="mu">${esc(f.screen||'')} · ${new Date(f.created_at).toLocaleDateString('tr-TR')}${f.rating?' · '+f.rating+'/5':''}</span><p style="white-space:pre-wrap;word-break:break-word">${esc(f.message)}</p><div class="mu" style="word-break:break-all">${esc(f.reply_email||'')}</div></div>`).join(''):'<div class="card mu">Geri bildirim yok.</div>';
+const adPanels=()=>`<h2>PDF sınav yükle</h2><div class="card"><label style="margin-top:0">Sınav adı</label><input id="ut" maxlength="80" placeholder="Örn. TYT Deneme 1"><label>Tür</label><select id="uc">${opts(CATS,'TYT')}</select><label>Süre (dk)</label><input id="ud" type="number" inputmode="numeric" value="165"><label>Cevap anahtarı <span class="mu">(ABCDE… ya da 1A 2C…)</span></label><textarea id="uk" rows="3"></textarea><label>PDF dosyası</label><input id="uf" type="file" accept="application/pdf"><div class="err" id="ue"></div><button class="btn" id="ub" style="width:100%" onclick="adUpload()">Yükle</button><div id="axl" style="margin-top:12px">${axHtml()}</div></div><h2>Geri bildirimler</h2><div id="afl">${afHtml()}</div>`;
+function keyFrom(t){let sec=parseKeyText(t);if(!sec.length&&!/\d/.test(t)){const L=t.toUpperCase().replace(/[^A-E]/g,'');if(L.length>=3)sec=[L.split('')]}return sec}
+async function adUpload(){if(_up)return;const t=$('#ut').value.trim(),f=$('#uf').files[0],kt=$('#uk').value.trim(),e=$('#ue'),sec=kt?keyFrom(kt):[],cat=$('#uc').value,dur=Math.max(1,Math.min(600,+$('#ud').value||120));
+const bad=!t?'Sınav adını yaz.':!f?'PDF seç.':!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'?'Yalnızca PDF yüklenir.':f.size>52428800?'Dosya 50 MB’tan büyük.':kt&&!sec.length?'Cevap anahtarı anlaşılamadı.':'';if(bad){e.textContent=bad;return}
+_up=true;e.textContent='Yükleniyor, bekle…';const path=uid()+'.pdf';
+try{await sbFile('exams/'+path,{method:'POST',type:'application/pdf',body:f});
+try{await api('/rest/v1/exam_files',{method:'POST',body:{title:t,category:cat,path,duration_min:dur,size:f.size,answer_key:sec.length?sec:null}})}catch(x){await sbFile('exams/'+path,{method:'DELETE'}).catch(()=>{});throw x}
+e.textContent='';['#ut','#uk','#uf'].forEach(i=>$(i).value='');toast('Sınav yüklendi'+(sec.length?' · '+sec.reduce((a,x)=>a+x.length,0)+' cevap':''));await adExtra()}
+catch(x){e.textContent='Yüklenemedi. '+errTr(x)}finally{_up=false}}
+function adExDel(i){const x=AX[i];ask(x.title+' silinecek.',async()=>{try{await api('/rest/v1/exam_files?id=eq.'+x.id,{method:'DELETE'});await sbFile('exams/'+x.path,{method:'DELETE'}).catch(()=>{});toast('Sınav silindi')}catch(e){toast(errTr(e))}adExtra()})}
 /* ---------- PDF görüntüleyici ---------- */
 let V={doc:null,pages:[],gen:0,f:null,mode:'orta',t:0};
 const PM=[['kucuk','Küçük'],['orta','Orta'],['buyuk','Büyük'],['orijinal','Orijinal']];
@@ -836,16 +952,16 @@ while((x=re.exec(txt))){const n=+x[1],l=x[2];if(!n)continue;if(!cur||n<=cur.last
 return secs.map(c=>{const mx=Math.max(...Object.keys(c.map).map(Number));return Array.from({length:mx},(_,i)=>c.map[i+1]||'')}).filter(a=>a.filter(Boolean).length>=3)}
 async function pdfKey(f){const c=S.exm.key[f.rel];if(c&&c.m===f.mtime&&c.sec&&(c.sec.length||c.manual))return c;
 const N=V.doc.numPages,parts=[],pages=[];for(let n=Math.max(1,N-7);n<=N;n++){const pg=await V.doc.getPage(n),tc=await pg.getTextContent(),txt=tc.items.map(i=>i.str).join(' '),cnt=(txt.match(keyRe())||[]).length;if(cnt>=10&&cnt*5/txt.length>=.25){parts.push(txt);pages.push(n)}}
-const k={m:f.mtime,sec:parseKeyText(parts.join(' \n ')),pages};S.exm.key[f.rel]=k;save();return k}
+const k={m:f.mtime,sec:f.key&&f.key.length?f.key:parseKeyText(parts.join(' \n ')),pages};S.exm.key[f.rel]=k;save();return k}
 async function pdfKeyInit(){const doc=V.doc;try{const k=await pdfKey(V.f);if(V.doc!==doc)return;V.key=k}catch(e){V.key={sec:[],pages:[]}}const pg=S.exm.prog[V.f.rel];V.hideKey=!(pg&&pg.done);keyApply()}
 function keyApply(){const k=V.key;V.pages.forEach(p=>{p.hidden=!!(V.hideKey&&k&&k.pages&&k.pages.includes(p.n))});pdfLayout()}
 function keyHide(b){V.hideKey=!!b;keyApply()}
 const progOf=()=>S.exm.prog[V.f.rel]||(S.exm.prog[V.f.rel]={a:[]});
 function sheetToggle(){const o=$$('pdfs');if(o){o.remove();return}const d=document.createElement('div');d.id='pdfs';$$('pdfv').appendChild(d);sheetRender()}
-const exDur=f=>exRank(f.name)===0?135:exRank(f.name)===1?180:120;
+const exDur=f=>f.dur||(exRank(f)===0?135:exRank(f)===1?180:120);
 const pTime2=pr=>(pr.acc||0)+(pr.run?(Date.now()-pr.start)/1000:0);
 const pRemain=pr=>(pr.dur||exDur(V.f))*60-pTime2(pr);
-function secNames(f,k){const n=k.sec.length,r=exRank(f.name),tyt=TYT.map(a=>a[0].replace(/^TYT /,'')),ayt=(YA[S.user.track]||[]).map(a=>a[0].replace(/^AYT /,''));
+function secNames(f,k){const n=k.sec.length,r=exRank(f),tyt=TYT.map(a=>a[0].replace(/^TYT /,'')),ayt=(YA[S.user.track]||[]).map(a=>a[0].replace(/^AYT /,''));
 if(r===0&&n===4)return tyt;if(r===1&&n>0&&n===ayt.length)return ayt;return k.sec.map((_,i)=>'Bölüm '+(i+1))}
 function sheetScore(k,pr){let g=0;const secs=k.sec.map(a=>{let d=0,y=0,b=0,u=0;const wrong=[],blank=[];a.forEach((kl,qi)=>{const an=pr.a[g++]||'';if(!an){b++;blank.push(qi+1)}else if(!kl)u++;else if(an===kl)d++;else{y++;wrong.push(qi+1)}});return{n:a.length,d,y,b,u,net:Math.round((d-y/4)*100)/100,wrong,blank}});
 const t=secs.reduce((o,x)=>({d:o.d+x.d,y:o.y+x.y,b:o.b+x.b,u:o.u+x.u}),{d:0,y:0,b:0,u:0});return{secs,...t,net:Math.round((t.d-t.y/4)*100)/100}}
@@ -853,12 +969,12 @@ function pStart(){const pr=progOf();if(pr.run||pr.done)return;pr.start=Date.now(
 function pPause(){const pr=progOf();if(!pr.run)return;pr.acc=pTime2(pr);pr.run=false;save();sheetRender()}
 function pDur(v){const pr=progOf();pr.dur=Math.max(1,Math.min(600,+v||exDur(V.f)));save();pdfTimerTick()}
 function pdfTimerTick(){if(!V.f||!V.doc)return;const pr=S.exm.prog[V.f.rel];if(!pr||pr.done)return;const e=$$('pdft');if(e)e.textContent=fmtT(Math.max(0,pRemain(pr)));if(pr.run&&pRemain(pr)<=0){pr.acc=pTime2(pr);pr.run=false;save();toast('Süre doldu');sheetRender()}}
-function exSubjNames(f,k){const n=k.sec.length,r=exRank(f.name),u=S.user;
+function exSubjNames(f,k){const n=k.sec.length,r=exRank(f),u=S.user;
 if(u.exam==='YKS'){if(r===0&&n===4)return TYT.map(a=>a[0]);const ay=YA[u.track]||[];if(r===1&&n===ay.length)return ay.map(a=>a[0])}
 const sb=subs().map(a=>a[0]);return(r>1&&n===sb.length)?sb:null}
 function sheetAddExam(){const pr=progOf(),r=pr.res;if(!r)return;if(pr.added&&S.exams.some(e=>e.id===pr.added)){toast("Bu sınav zaten Denemelerim'de.");return}
 const nm=exSubjNames(V.f,V.key),res={};r.secs.forEach((x,i)=>{res[nm?nm[i]:'Bölüm '+(i+1)]={d:x.d,y:x.y}});
-const id=uid();S.exams.push({id,name:V.f.name.replace(/\.pdf$/i,''),date:new Date().toISOString().slice(0,10),res,wrong:{}});pr.added=id;save();
+const id=uid();S.exams.push({id,name:V.f.name,date:new Date().toISOString().slice(0,10),res,wrong:{}});pr.added=id;save();
 toast(nm?'Denemelerime eklendi':'Eklendi; dersler eşleşmediği için bölüm olarak yazıldı');sheetRender()}
 const exAddBtn=()=>{const pr=progOf();return (pr.added&&S.exams.some(e=>e.id===pr.added))?'<div class="card mu" style="margin:8px 0;text-align:center">Denemelerime eklendi ✓</div>':'<button class="btn" style="width:100%;margin:8px 0" onclick="sheetAddExam()">Denemelerime ekle</button>'};
 function sheetKeyEdit(){V.setup=true;sheetRender()}
@@ -892,23 +1008,18 @@ function sheetClear(){ask('Bu sınavdaki tüm işaretlemelerin silinecek.',()=>{
 function pdfClose(){try{V.doc&&V.doc.destroy()}catch(e){}V.pages.forEach(pdfRelease);const ov=$$('pdfv');if(ov)ov.remove();V={doc:null,pages:[],gen:0,f:null,mode:'orta',t:0}}
 async function pdfOpen(rel){const f=S.exm.files.find(x=>x.rel===rel);if(!f||$$('pdfv'))return;
 const ov=document.createElement('div');ov.id='pdfv';
-ov.innerHTML=`<div class="pvbar"><button class="btn d" onclick="pdfClose()">‹ Liste</button><div class="pvt2"><b>${esc(f.name.replace(/\.pdf$/i,''))}</b><div class="mu" id="pdfp">&nbsp;</div></div><button class="btn s" onclick="sheetToggle()">Cevap kâğıdı</button></div><div class="seg pvseg" id="pdfm">${PM.map(([k,l])=>`<button data-m="${k}" class="${(S.exm.mode||'orta')===k?'on':''}" onclick="pdfMode('${k}')">${l}</button>`).join('')}</div><div id="pdfc" onscroll="clearTimeout(V.t);V.t=setTimeout(pdfTick,60)"><div id="pdfi"><div class="mu" style="padding:40px 0">PDF açılıyor…</div></div></div>`;
+ov.innerHTML=`<div class="pvbar"><button class="btn d" onclick="pdfClose()">‹ Liste</button><div class="pvt2"><b>${esc(f.name)}</b><div class="mu" id="pdfp">&nbsp;</div></div><button class="btn s" onclick="sheetToggle()">Cevap kâğıdı</button></div><div class="seg pvseg" id="pdfm">${PM.map(([k,l])=>`<button data-m="${k}" class="${(S.exm.mode||'orta')===k?'on':''}" onclick="pdfMode('${k}')">${l}</button>`).join('')}</div><div id="pdfc" onscroll="clearTimeout(V.t);V.t=setTimeout(pdfTick,60)"><div id="pdfi"><div class="mu" style="padding:40px 0">PDF açılıyor…</div></div></div>`;
 document.body.appendChild(ov);V={doc:null,pages:[],gen:0,f,mode:S.exm.mode||'orta',t:0,key:null,hideKey:true};
-try{await loadPdfJs();const buf=await (await fetch(Capacitor.convertFileSrc(f.app))).arrayBuffer();V.doc=await pdfjsLib.getDocument({data:buf}).promise;
+try{await loadPdfJs();let buf=await pdfGet(f.rel);if(!buf){$$('pdfi').innerHTML='<div class="mu" style="padding:40px 0">İndiriliyor…</div>';buf=await (await sbFile('authenticated/exams/'+f.path)).arrayBuffer();await pdfPut(f.rel,buf)}V.doc=await pdfjsLib.getDocument({data:buf}).promise;
 const inner=$$('pdfi');inner.innerHTML='';
 for(let n=1;n<=V.doc.numPages;n++){const pg=await V.doc.getPage(n),vp=pg.getViewport({scale:1}),w=document.createElement('div'),c=document.createElement('canvas');w.className='pgw';w.appendChild(c);inner.appendChild(w);V.pages.push({n,pw:vp.width,ph:vp.height,w,canvas:c,done:false,busy:false,sc:1})}
 pdfLayout();pdfKeyInit()}catch(e){const i=$$('pdfi');if(i)i.innerHTML=`<div class="card mu" style="margin:20px">PDF açılamadı. ${esc((e&&e.message)||'')}</div>`}}
 function exStat(f){const p=(S.exm.prog||{})[f.rel];if(!p)return 'Aç';if(p.done&&p.res&&p.res.u!==undefined&&p.res.secs.length&&p.res.u<p.res.secs.reduce((a,x)=>a+x.n,0))return p.res.net+' net';const m=(p.a||[]).filter(Boolean).length;return m?m+' işaretli':'Aç'}
 function examv(){const E=S.exm,L=exSort(E.files),gn=['TYT','AYT','YDT','Diğer'];
-const grp=gn.map((g,i)=>{const it=L.filter(f=>exRank(f.name)===i);return it.length?`<h2>${g}</h2><div class="card" style="padding:6px 18px">${it.map((f,j)=>`<div class="row sp" data-r="${esc(f.rel||f.name)}" onclick="pdfOpen(this.dataset.r)" style="padding:14px 0;cursor:pointer;${j?'border-top:1px solid var(--bd)':''}"><div style="min-width:0"><b style="word-break:break-word">${esc(f.name.replace(/\.pdf$/i,''))}</b><div class="mu">${(f.rel||'').includes('/')?esc(f.rel.replace(/\/[^\/]*$/,''))+' · ':''}${((f.size||0)/1048576).toFixed(1)} MB</div></div><span class="chip" style="margin:0">${exStat(f)}</span></div>`).join('')}</div>`:''}).join('');
-return `<button class="btn d" style="padding-left:0" onclick="go('home')">‹ Ana sayfa</button><h1>Sınav</h1><p class="mu">Telefonundaki <b>${FOLDER}</b> klasörüne koyduğun deneme ve test PDF'lerini burada çözeceksin.</p>
-<div class="card"><div class="row sp"><div style="min-width:0"><b>Klasör</b><div class="mu" style="word-break:break-all">${E.folder?esc(E.folder.replace(/^\/storage\/emulated\/\d+\//,'')):'Henüz bağlanmadı'}</div></div><span class="chip" style="margin:0">${E.folder?'Bağlı':'Bağlı değil'}</span></div>
-${exMsg?`<p class="mu" style="margin-top:12px">${esc(exMsg)}</p>`:''}
-<div class="row" style="margin-top:12px;gap:10px"><button class="btn g s" ${isNat()&&SAok===true&&!_exBusy?'':'disabled'} onclick="exSync(true)">Klasörü tara</button>${E.last?`<span class="mu">Son tarama: ${new Date(E.last).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</span>`:''}</div>
-<p class="mu" style="margin-top:12px">Sıralama: önce TYT, sonra AYT, diğerleri; her grupta isme göre.</p></div>
-<div class="card"><div class="row sp"><div><b>Dosya erişimi</b><div class="mu">${!isNat()?'Yalnızca yüklü uygulamada kullanılır':SAok===true?'İzin verildi':SAok===false?'İzin gerekli':'Kontrol ediliyor…'}</div></div><span class="chip" style="margin:0">${SAok===true?'Verildi':isNat()?'Gerekli':'—'}</span></div>
-${isNat()&&SAok!==true?`<p class="mu" style="margin-top:12px">Açılan ayar sayfasında <b>Sınav Takip</b> için "Tüm dosyalara erişime izin ver" anahtarını aç, sonra uygulamaya dön.</p><button class="btn" style="width:100%" onclick="saAsk()">İzin ver</button>`:''}</div>
-${L.length?grp:'<div class="card mu">Henüz sınav yok. Klasör bağlanınca PDF dosyaların burada görünecek.</div>'}`}
+const grp=gn.map((g,i)=>{const it=L.filter(f=>exRank(f)===i);return it.length?`<h2>${g}</h2><div class="card" style="padding:6px 18px">${it.map((f,j)=>`<div class="row sp" data-r="${esc(f.rel||f.name)}" onclick="pdfOpen(this.dataset.r)" style="padding:14px 0;cursor:pointer;${j?'border-top:1px solid var(--bd)':''}"><div style="min-width:0"><b style="word-break:break-word">${esc(f.name)}</b><div class="mu">${((f.size||0)/1048576).toFixed(1)} MB</div></div><span class="chip" style="margin:0">${exStat(f)}</span></div>`).join('')}</div>`:''}).join('');
+return `<button class="btn d" style="padding-left:0" onclick="go('home')">‹ Ana sayfa</button><h1>Sınav</h1><p class="mu">Deneme ve testleri burada çöz. Bir kez açtığın sınav internetsiz de açılır.</p>
+<div class="row sp" style="margin-top:12px"><span class="mu">${esc(exMsg)}</span><button class="btn g s" onclick="exSync()">Yenile</button></div>
+${L.length?grp:'<div class="card mu">Henüz sınav yok. Yüklenince burada görünecek.</div>'}`}
 function sayacv(){const T=S.timer,st=tStats(),sb=['Genel',...subs().map(a=>a[0])];
 const mini=(a,b)=>`<div class="card" style="margin:0;text-align:center;padding:12px 6px"><div style="font-size:17px;font-weight:700">${a}</div><div class="mu">${b}</div></div>`;
 const mx=Math.max(1,...Object.values(st.by)),rows=Object.entries(st.by).sort((a,b)=>b[1]-a[1]),recent=S.tlog.slice(-8).reverse();
@@ -918,12 +1029,13 @@ return `<p class="mu">Ne kadar çalıştığını sayaçla tut; uygulamayı kapa
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${mini(hm(st.td),'bugün')}${mini(hm(st.wk),'bu hafta')}${mini(hm(st.all),'toplam')}</div>
 ${rows.length?`<h2>Bu hafta derslere göre</h2><div class="card">${rows.map(([n,v],i)=>`<div style="${i?'margin-top:14px':''}"><div class="row sp"><span>${esc(n)}</span><span class="mu">${hm(v)}</span></div><div class="bar" style="height:8px"><i style="width:${Math.round(v/mx*100)}%"></i></div></div>`).join('')}</div>`:''}
 ${recent.length?`<h2>Son kayıtlar</h2><div class="card" style="padding:6px 18px">${recent.map((x,i)=>`<div class="row sp" style="padding:12px 0;${i?'border-top:1px solid var(--bd)':''}"><div><b>${esc(x.subj)}</b><div class="mu">${new Date(x.t).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})} · ${hm(x.sec)}</div></div><button class="btn d" aria-label="Sil" onclick="tDel('${x.id}')">${ic('trash',18)}</button></div>`).join('')}</div>`:'<div class="card mu">Henüz kayıt yok. Sayacı başlatıp bitirdiğinde burada görünür.</div>'}`}
-addEventListener('visibilitychange',()=>{const e=$('#hdate');if(e&&document.visibilityState==='visible')e.textContent=dateStr();if((tab==='exam'||SAok===false)&&document.visibilityState==='visible')saRefresh()});
+addEventListener('visibilitychange',()=>{const e=$('#hdate');if(e&&document.visibilityState==='visible')e.textContent=dateStr();if(tab==='exam'&&document.visibilityState==='visible')exSync()});
 setInterval(()=>{const e=$('#hdate');if(e)e.textContent=dateStr();const c=$('#tclk');if(c)c.textContent=fmtT(tEl());pdfTimerTick()},1000);
 const CHANGES=['Yeni açılış ekranı','Otomatik program: ders, saat ve ara süresine göre 5 farklı program seçeneği','Yeni Süre bölümü: çalışma sayacı ve soru hızı analizi','Ana sayfada tarih ve saat cihazdan okunuyor; Hedeflerim kartı açılıp kapanıyor','Koç artık uygulamayı tanıtıyor ve kullanım sorularını yanıtlıyor','Profil düzenlendi; geliştirilmiş geri bildirim formu ve Sık sorulan sorular eklendi','Verilerin korunur: bu güncelleme hiçbir kaydını silmez'];
-function showNews(force){if(!S.user)return;if(!force&&S.seenVer===VER)return;S.seenVer=VER;save();modal(`<h1>Yeni sürüm ${VER}</h1><p class="mu" style="margin:6px 0 12px">Neler değişti?</p>${ul(CHANGES)}<button class="btn" style="width:100%;margin-top:18px" onclick="closeM();askStorage()">Başla</button>`);return true}
-function afterSplash(){if(!showNews(false))askStorage()}
+function showNews(force){if(!SES||!S.user)return;if(!force&&S.seenVer===VER)return;S.seenVer=VER;save();modal(`<h1>Yeni sürüm ${VER}</h1><p class="mu" style="margin:6px 0 12px">Neler değişti?</p>${ul(CHANGES)}<button class="btn" style="width:100%;margin-top:18px" onclick="closeM()">Başla</button>`);return true}
+function afterSplash(){if(SES)showNews(false)}
 render();
+if(SES)loadProfile().then(p=>{switchData(SES.uid);S.user=userOf(p);save();if(!$('.md'))render();sync()}).catch(()=>{});
 (function(){const T=['Koç uyandırılıyor','Veriler analiz ediliyor','Çalışmaya başlanıyor'],el=document.getElementById('spt');let i=0;
 function ty(){const s=T[i];let k=0;el.textContent='';const iv=setInterval(()=>{el.textContent=s.slice(0,++k);if(k>=s.length)clearInterval(iv)},Math.max(20,Math.min(45,700/s.length)))}
 ty();const tm=setInterval(()=>{i++;if(i<3)ty();else clearInterval(tm)},1000);
