@@ -156,6 +156,10 @@ label{font-size:14px;margin:18px 0 8px}
 .ava{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid var(--bd);background:var(--sf2);color:var(--ac);font:inherit;font-size:20px;font-weight:700;cursor:pointer}
 .exb{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:14px 16px;color:var(--tx);font:inherit;cursor:pointer}
 .qag{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.qa{background:none;border:0;color:var(--tx);font:inherit;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:6px 0;min-width:0}.qa .ti{width:54px;height:54px;border-radius:18px}
+#bot{position:fixed;top:calc(20px + env(safe-area-inset-top));right:76px;width:54px;height:54px;border-radius:18px;border:1px solid var(--bd);background:var(--sf);box-shadow:0 6px 18px var(--sh);display:flex;align-items:center;justify-content:center;z-index:6;touch-action:none;cursor:pointer;padding:0}
+#rob{position:fixed;inset:0;z-index:65;background:var(--bg);display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom))}
+#rbody{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}#rbody>*{flex:none}
+#app>.row.sp:first-child h1,#app>.row.sp:first-child .mu{max-width:calc(100vw - 180px)}
 </style></head><body>
 <div id="splash"><div class="lg"><svg width="56" height="56" viewBox="0 0 24 24" fill="none"><rect x="3" y="12" width="4.5" height="8" rx="1.6" fill="var(--ac)" opacity=".55"/><rect x="9.75" y="7" width="4.5" height="13" rx="1.6" fill="var(--ac)" opacity=".8"/><rect x="16.5" y="3" width="4.5" height="17" rx="1.6" fill="var(--ac)"/></svg></div><h1>ERS Education</h1><div class="sub">Sınav Takip</div><div class="bar"><i></i></div><div class="st" id="spt"></div></div>
 <div id="app"></div><div id="modal"></div>
@@ -235,7 +239,7 @@ return w.sort((a,b)=>b.sev-a.sev)}
 function freq(){const m={};S.exams.forEach(e=>Object.entries(e.wrong||{}).forEach(([d,l])=>l.forEach(t=>{const k=d+'||'+t;m[k]=(m[k]||0)+1})));
 return Object.entries(m).map(([k,c])=>{const a=k.split('||');return{d:a[0],t:a[1],c}}).sort((a,b)=>b.c-a.c)}
 
-function render(){applyT();if(!SES)return authScreen();if(!S.user){if(!SES.p){$('#app').innerHTML='<p class="mu">Yükleniyor…</p>';return}S.user=userOf(SES.p);S.uid=SES.uid}
+function render(){applyT();robSync();if(!SES)return authScreen();if(!S.user){if(!SES.p){$('#app').innerHTML='<p class="mu">Yükleniyor…</p>';return}S.user=userOf(SES.p);S.uid=SES.uid}
 const v={home,exams,sched,time:timev,exam:examv,notes,study,vids,cur,prof,admin:adminv}[tab]();$('#app').innerHTML=v+nav();if(tab==='prof')pst()}
 function nav(){const t=[['home','home','Ana'],['exams','list','Deneme'],['study','target','Koç'],['sched','cal','Program'],['prof','user','Profil']];
 const act=tab==='cur'||tab==='vids'?'study':tab==='time'||tab==='notes'||tab==='exam'||tab==='admin'?'home':tab;
@@ -260,7 +264,7 @@ async function loadProfile(){const a=await api('/rest/v1/profiles?select=name,em
 const userOf=p=>({name:p.name||'Öğrenci',email:p.email,exam:EXAMS.includes(p.exam)?p.exam:'YKS',track:p.track||trk(p.exam)[0]});
 /* cihazda başka hesabın kaydı varsa karışmasın: onu ayrı sakla */
 function switchData(uid){if(S.uid&&S.uid!==uid){try{localStorage.setItem(K+'@'+S.uid,JSON.stringify(S));const x=localStorage.getItem(K+'@'+uid);S=x?norm(JSON.parse(x)):def()}catch(e){S=def()}try{localStorage.removeItem(CK)}catch(e){}CH=[];NL=null;_nl=false}S.uid=uid}
-function signedOut(){SES=null;sesSave();am='giris';closeM();tab='home';render()}
+function signedOut(){robClose();SES=null;sesSave();am='giris';closeM();tab='home';render()}
 function authScreen(){const kayit=am==='kayit';
 $('#app').innerHTML=`<div style="padding-top:4vh"><div class="brand">${ic('target',32)}</div><h1 style="font-size:27px">Sınav Takip</h1><p class="mu">ERS Education</p>
 <div class="seg"><button class="${kayit?'':'on'}" onclick="am='giris';render()">Giriş yap</button><button class="${kayit?'on':''}" onclick="am='kayit';render()">Kayıt ol</button></div>
@@ -412,11 +416,50 @@ ${e.length>1?chart():''}<button class="btn" style="margin-top:14px;width:100%" o
 ${todayCard()}
 ${w.length?'<h2>Dikkat</h2>'+w.map(x=>`<div class="card w">${esc(x.t)}</div>`).join(''):''}
 <h2>Hedefler</h2>${goalsCard()}`}
+/* ---------- TYT / AYT ayrımı ---------- */
+const isY=()=>!!(S.user&&S.user.exam==='YKS');
+const inG=(n,g)=>g==='TYT'?n.startsWith('TYT '):!n.startsWith('TYT ');
+const g2n=()=>S.user.track==='Dil (YDT)'?'YDT':'AYT';
+const gSeg=(cur,fn)=>`<div class="seg">${['TYT','AYT'].map(g=>`<button class="${cur===g?'on':''}" onclick="${fn}('${g}')">${g==='AYT'?g2n():g} denemeleri</button>`).join('')}</div>`;
+let exG='TYT';
+const exSubs=()=>isY()?subs().filter(a=>inG(a[0],exG)):subs();
+function chG(g){cg.g=g;cg.s='Toplam';render()}
+/* ---------- yardım robotu ---------- */
+const BOT=`<svg width="40" height="40" viewBox="0 0 48 48" fill="none"><path d="M24 5v7" stroke="var(--ac)" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="5" r="3.5" fill="var(--wa)"/><rect x="7" y="12" width="34" height="28" rx="12" fill="var(--ac)"/><rect x="12" y="18" width="24" height="15" rx="7.5" fill="var(--acb)"/><circle cx="19" cy="25" r="3" fill="var(--ac)"/><circle cx="29" cy="25" r="3" fill="var(--ac)"/><path d="M19 36h10" stroke="var(--acb)" stroke-width="2.5" stroke-linecap="round"/><path d="M4 23v7M44 23v7" stroke="var(--ac)" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+let _bot=null,_rt2=null;
+const clampB=(x,y)=>[Math.max(4,Math.min(innerWidth-60,x)),Math.max(4,Math.min(innerHeight-150,y))];
+function robSync(){if(!SES||!S.user){if(_bot){_bot.remove();_bot=null}return}if(_bot)return;
+const b=_bot=document.createElement('button');b.id='bot';b.setAttribute('aria-label','Yardım robotu');b.innerHTML=BOT;
+let p=null;try{p=JSON.parse(localStorage.getItem('sinavTakipBot'))}catch(e){}
+const put=(x,y)=>{const[a,c]=clampB(x,y);b.style.left=a+'px';b.style.top=c+'px';b.style.right='auto';return[a,c]};if(p)put(p[0],p[1]);
+let st=null;b.onpointerdown=e=>{const r=b.getBoundingClientRect();st={x:e.clientX,y:e.clientY,l:r.left,t:r.top,m:false};b.setPointerCapture(e.pointerId)};
+b.onpointermove=e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.hypot(dx,dy)>8)st.m=true;if(st.m)st.p=put(st.l+dx,st.t+dy)};
+b.onpointerup=()=>{if(!st)return;if(!st.m)robOpen();else try{localStorage.setItem('sinavTakipBot',JSON.stringify(st.p))}catch(e){}st=null};
+b.onpointercancel=()=>{st=null};b.onclick=e=>{if(e.detail===0)robOpen()};document.body.appendChild(b)}
+const FIXES=['PDF açılışına yüzde göstergesi ve “Tekrar dene” eklendi','Denemeler ve grafik TYT / AYT olarak ayrıldı','Daha göz yormayan yeni arka plan','Ana sayfa ve alt menü sadeleştirildi','Koç sayfası yenilendi'];
+const yKey=()=>'sinavTakipYardim_'+SES.uid;
+const yGet=()=>{try{return JSON.parse(localStorage.getItem(yKey()))}catch(e){return null}};
+function robOpen(){if($$('rob'))return;const d=document.createElement('div');d.id='rob';
+d.innerHTML=`<div class="row" style="gap:10px"><button class="btn g s" onclick="robClose()">‹ Geri</button>${BOT}<div><b>Yardım robotu</b><div class="mu">Mesajın yönetici ekibe gider</div></div></div>
+<div id="rbody"><details class="acc"><summary><b style="flex:1">Güncellemede yapılan düzeltmeler</b><span class="chev">${ic('chevD',18)}</span></summary><div class="accb">${ul(FIXES)}</div></details>
+<div class="kb" style="align-self:flex-start">Merhaba ${esc(S.user.name)}! Bir sorun mu var, çözüm bulamadın mı? Hadi bize sor. Cevabı ekibimiz yazınca burada görürsün.</div><div id="rlist" style="display:flex;flex-direction:column;gap:8px"></div></div>
+<div class="row"><input id="rin" maxlength="1000" placeholder="Sorunu yaz" onkeydown="if(event.key==='Enter')robSend()"><button class="btn" style="flex:none" aria-label="Gönder" onclick="robSend()">${ic('up',20)}</button></div>`;
+document.body.appendChild(d);robPoll()}
+function robClose(){clearTimeout(_rt2);const d=$$('rob');if(d)d.remove()}
+async function robPoll(){clearTimeout(_rt2);const el=$$('rlist');if(!el||!SES)return;const h=yGet();
+if(h)try{const a=await rpc('chat_read',{p_id:h.id,p_secret:h.secret}),t=a&&a.length?bubbles(a,false):'';if(el.innerHTML!==t){el.innerHTML=t;const b=$$('rbody');if(b)b.scrollTop=b.scrollHeight}}catch(e){}
+_rt2=setTimeout(robPoll,5000)}
+let _rs=false;
+async function robSend(){const i=$('#rin'),t=i.value.trim();if(!t||_rs)return;_rs=true;i.value='';
+const send=h=>rpc('chat_send',{p_id:h.id,p_secret:h.secret,p_body:t});
+const fresh=async()=>{const c=await rpc('chat_start',{p_email:S.user.email}),h={id:c.id,secret:c.secret};localStorage.setItem(yKey(),JSON.stringify(h));return h};
+try{let h=yGet();if(!h)await send(await fresh());else try{await send(h)}catch(e){if(e.status!==400)throw e;await send(await fresh())}robPoll()}
+catch(e){i.value=t;toast('Gönderilemedi. Biraz sonra tekrar dene.')}finally{_rs=false}}
 /* ---------- grafikler ---------- */
 let cg={s:'Toplam',m:'net'};
 const lbl=e=>e.date?e.date.slice(8,10)+'.'+e.date.slice(5,7):'';
 const r1=x=>Math.round(x*10)/10;
-function cdata(){const ex=sorted();
+function cdata(){const on=n=>!isY()||inG(n,cg.g||'TYT'),ex=sorted().map(e=>({...e,res:Object.fromEntries(Object.entries(e.res).filter(a=>on(a[0])))})).filter(e=>Object.keys(e.res).length);
 if(cg.s==='Toplam')return ex.map(e=>({l:lbl(e)||e.name.slice(0,6),n:total(e),d:Object.values(e.res).reduce((a,r)=>a+r.d,0),y:Object.values(e.res).reduce((a,r)=>a+r.y,0)}));
 return ex.filter(e=>e.res[cg.s]).map(e=>({l:lbl(e)||e.name.slice(0,6),n:eNet(e,cg.s),d:e.res[cg.s].d,y:e.res[cg.s].y}))}
 function lineC(v,l,t){const W=320,H=180,L=30,R=14,T=20,B=28,n=v.length;let a=v.slice();if(t)a.push(t);let mn=Math.min(...a),mx=Math.max(...a);if(mn===mx){mn-=1;mx+=1}const pd=(mx-mn)*.18;mn-=pd;mx+=pd;
@@ -432,13 +475,13 @@ return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}${area}${tl}${n>1?`<polyli
 function barC(r){const n=r.length,gw=50,W=Math.max(300,24+n*gw),H=180,T=20,B=28;const mx=Math.max(1,...r.map(x=>Math.max(x.d,x.y)))*1.15;const Y=v=>H-B-(v/mx)*(H-T-B);
 const b=r.map((x,i)=>{const gx=12+i*gw+6;return `<rect x="${gx}" y="${Y(x.d)}" width="17" height="${H-B-Y(x.d)}" rx="4" fill="var(--ac)"/><rect x="${gx+20}" y="${Y(x.y)}" width="17" height="${H-B-Y(x.y)}" rx="4" fill="var(--er)" opacity=".85"/><text x="${gx+8}" y="${Y(x.d)-4}" text-anchor="middle" style="fill:var(--tx)">${x.d}</text><text x="${gx+28}" y="${Y(x.y)-4}" text-anchor="middle" style="fill:var(--tx)">${x.y}</text><text x="${gx+18}" y="${H-9}" text-anchor="middle">${esc(x.l)}</text>`}).join('');
 return `<div class="sc" style="margin:0 -4px"><svg viewBox="0 0 ${W} ${H}" ${n>6?`width="${W}"`:'width="100%"'}><line x1="8" x2="${W-8}" y1="${H-B}" y2="${H-B}" stroke="var(--bd)"/>${b}</svg></div><div class="mu"><span style="color:var(--ac)">●</span> Doğru &nbsp; <span style="color:var(--er)">●</span> Yanlış</div>`}
-function chartCard(){const ex=sorted();if(!ex.length)return'';const sl=['Toplam',...subs().map(a=>a[0])];if(!sl.includes(cg.s))cg.s='Toplam';
+function chartCard(){const ex=sorted();if(!ex.length)return'';if(!cg.g)cg.g='TYT';const sl=['Toplam',...subs().map(a=>a[0]).filter(n=>!isY()||inG(n,cg.g))];if(!sl.includes(cg.s))cg.s='Toplam';
 const rows=cdata(),nv=rows.map(r=>r.n),t=cg.s==='Toplam'?0:(+S.targets[cg.s]||0);
 const mini=(a,b)=>`<div style="background:var(--sf2);border-radius:12px;padding:8px 4px;text-align:center"><b>${a}</b><div class="mu" style="font-size:11px">${b}</div></div>`;
 let stt='';if(nv.length){const av=r1(nv.reduce((a,b)=>a+b,0)/nv.length),bs=r1(Math.max(...nv)),df=nv.length>1?r1(nv[nv.length-1]-nv[nv.length-2]):0;
 stt=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px">${mini(av,'ortalama')}${mini(bs,'en iyi')}${mini((df>0?'+':'')+df,'son değişim')}</div>`}
 return `<div class="card" data-tour="ex-chart"><div class="row sp"><b>Gelişim</b><div class="seg" style="margin:0;width:210px"><button class="${cg.m==='net'?'on':''}" onclick="cg.m='net';render()">Net</button><button class="${cg.m==='dy'?'on':''}" onclick="cg.m='dy';render()">Doğru/Yanlış</button></div></div>
-<div class="sc" style="margin:10px 0 6px;white-space:nowrap">${sl.map(n=>`<button class="chip" style="border:0;cursor:pointer;font:inherit;font-size:13px;${cg.s===n?'background:var(--ac);color:var(--acb)':'color:var(--tx)'}" data-s="${esc(n)}" onclick="cg.s=this.dataset.s;render()">${esc(n)}</button>`).join('')}</div>
+${isY()?gSeg(cg.g,'chG'):''}<div class="sc" style="margin:10px 0 6px;white-space:nowrap">${sl.map(n=>`<button class="chip" style="border:0;cursor:pointer;font:inherit;font-size:13px;${cg.s===n?'background:var(--ac);color:var(--acb)':'color:var(--tx)'}" data-s="${esc(n)}" onclick="cg.s=this.dataset.s;render()">${esc(n)}</button>`).join('')}</div>
 ${rows.length?(cg.m==='net'?lineC(nv,rows.map(r=>r.l),t):barC(rows)):'<p class="mu">Bu ders için henüz veri yok.</p>'}${stt}</div>`}
 function dersC(){const ss=subs().filter(a=>series(a[0]).length);if(!ss.length)return'';
 return `<h2>Ders durumu</h2><div class="card">`+ss.map(([n,c])=>{const s=series(n),l=s[s.length-1],t=+S.targets[n]||0,av=r1(s.reduce((a,b)=>a+b,0)/s.length);
@@ -451,15 +494,15 @@ ${e.length?e.map(x=>`<div class="card"><div class="row sp"><div><b>${esc(x.name)
 ${Object.entries(x.wrong||{}).filter(a=>a[1].length).map(a=>`<div class="mu" style="margin-top:6px"><b>${esc(a[0])}</b> yanlış/boş konular: ${a[1].map(esc).join(', ')}</div>`).join('')}
 <button class="btn d" style="margin-top:6px" onclick="delEx('${x.id}')">${ic('trash')}Sil</button></div>`).join(''):'<div class="card mu">Henüz deneme eklemedin.</div>'}`}
 function delEx(id){ask('Bu deneme kalıcı olarak silinecek.',()=>{S.exams=S.exams.filter(e=>e.id!==id);save();render();toast('Deneme silindi')})}
-function exForm(){const s=subs(),t=new Date().toISOString().slice(0,10);
-modal(`<h1>Yeni deneme</h1><label>Deneme adı</label><input id="xn" placeholder="Örn. TYT Deneme-1"><label>Tarih</label><input id="xd" type="date" value="${t}">
+function exForm(g){if(g)exG=g;const s=exSubs(),t=new Date().toISOString().slice(0,10);
+modal(`<h1>Yeni deneme</h1>${isY()?gSeg(exG,'exForm'):''}<label>Deneme adı</label><input id="xn" placeholder="Örn. TYT Deneme-1"><label>Tarih</label><input id="xd" type="date" value="${t}">
 <h2>Doğru / yanlış</h2><div class="g3 mu"><span>Ders</span><span>Doğru</span><span>Yanlış</span><span>Net</span></div>
 ${s.map((a,i)=>`<div class="g3" style="margin-top:6px"><span>${esc(a[0])}<br><span class="mu">${a[1]} soru</span></span><input id="d${i}" type="number" min="0" max="${a[1]}" inputmode="numeric" oninput="ln(${i},${a[1]})"><input id="y${i}" type="number" min="0" max="${a[1]}" inputmode="numeric" oninput="ln(${i},${a[1]})"><b id="n${i}">0</b></div>`).join('')}
 <h2>Bu denemede yanlış yaptığın veya boş bıraktığın sorular hangi konulardandı?</h2><p class="mu">Ders adına dokunup konuları seç; listede yoksa virgülle yaz.</p>
 ${s.map((a,i)=>`<details style="margin-top:8px"><summary>${esc(a[0])}</summary>${topics(a[0]).map(t=>`<label style="display:inline;margin:0"><input class="cb" type="checkbox" name="t${i}" value="${esc(t[0])}"><span class="chip">${esc(t[0])}</span></label>`).join('')}<input id="x${i}" placeholder="Diğer konular (virgülle)" style="margin-top:8px"></details>`).join('')}
 <div class="row stk"><button class="btn g" style="flex:1" onclick="closeM()">Vazgeç</button><button class="btn" style="flex:1" onclick="exSave()">Kaydet</button></div>`)}
 function ln(i,c){const d=+$('#d'+i).value||0,y=+$('#y'+i).value||0;$('#n'+i).textContent=net(d,y);$('#n'+i).style.color=d+y>c?'var(--er)':''}
-function exSave(){const s=subs(),name=$('#xn').value.trim(),res={},wrong={};
+function exSave(){const s=exSubs(),name=$('#xn').value.trim(),res={},wrong={};
 if(!name){toast('Deneme adını yaz.');return}
 for(let i=0;i<s.length;i++){const dv=$('#d'+i).value,yv=$('#y'+i).value;if(dv===''&&yv==='')continue;
 const d=Math.max(0,parseInt(dv)||0),y=Math.max(0,parseInt(yv)||0);
@@ -469,7 +512,7 @@ const l=[...document.querySelectorAll(`input[name=t${i}]:checked`)].map(c=>c.val
 $('#x'+i).value.split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!l.includes(x))l.push(x)});
 if(l.length)wrong[s[i][0]]=l}
 if(!Object.keys(res).length){toast('En az bir ders için sonuç gir.');return}
-S.exams.push({id:uid(),name,date:$('#xd').value,res,wrong});save();closeM();tab='exams';render();toast('Deneme kaydedildi')}
+S.exams.push({id:uid(),name,date:$('#xd').value,res,wrong});if(isY())cg.g=exG;cg.s='Toplam';save();closeM();tab='exams';render();toast('Deneme kaydedildi')}
 function tgForm(){modal(`<h1>Net hedeflerin</h1><p class="mu">Ders başına ulaşmak istediğin neti yaz.</p>
 ${subs().map((a,i)=>`<label>${esc(a[0])} (en fazla ${a[1]})</label><input id="g${i}" type="number" min="0" max="${a[1]}" step="0.25" value="${S.targets[a[0]]||''}">`).join('')}
 <div class="row" style="margin-top:18px"><button class="btn g" style="flex:1" onclick="closeM()">Vazgeç</button><button class="btn" style="flex:1" onclick="tgSave()">Kaydet</button></div>`)}
@@ -910,7 +953,7 @@ try{const r=await F.readFile({path:'veri.json',directory:'DATA',encoding:'utf8'}
 async function shareFile(name,text){try{const F=NP('Filesystem'),Sh=NP('Share');await F.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});const u=await F.getUri({path:name,directory:'CACHE'});await Sh.share({title:'Sınav Takip yedeği',files:[u.uri],dialogTitle:'Yedeği kaydet veya gönder'})}catch(e){toast('Paylaşılamadı.')}}
 if(isNat()){mirrorRestore();
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="http"]'),B=NP('Browser');if(a&&B){e.preventDefault();B.open({url:a.href})}});
-const A=NP('App');if(A)A.addListener('backButton',()=>{if($$('legal')){$$('legal').remove();return}if($$('pdfv')){pdfClose();return}if(document.querySelector('.ov')){closeM();return}if(_ton){tend();return}if(tab!=='home'){go('home');return}A.exitApp()});
+const A=NP('App');if(A)A.addListener('backButton',()=>{if($$('rob')){robClose();return}if($$('legal')){$$('legal').remove();return}if($$('pdfv')){pdfClose();return}if(document.querySelector('.ov')){closeM();return}if(_ton){tend();return}if(tab!=='home'){go('home');return}A.exitApp()});
 const L=LN();if(L)L.createChannel({id:'program',name:'Program hatırlatıcıları',description:'Ders ve çalışma saati bildirimleri',importance:4,visibility:1,vibration:true}).catch(()=>{})}
 addEventListener('resize',tpos);addEventListener('scroll',tpos,{passive:true});
 /* ---------- süre tutma ---------- */
