@@ -149,6 +149,13 @@ label{font-size:14px;margin:18px 0 8px}
 .bub.ok{background:#2e8b57;color:#fff;border-color:#2e8b57}.bub.bad{background:var(--er);color:#fff;border-color:var(--er)}
 .shf{position:sticky;bottom:0;background:var(--sf);padding:10px 0 4px}
 .dc p{margin-top:8px}.dc ul{margin:8px 0 0;padding-left:18px}
+#cm{gap:18px;padding-top:12px}#cm .kb{background:none;border:0;padding:0;font-size:16px;line-height:1.65}#cm .ub{background:var(--sf2);color:var(--tx);border-radius:22px;font-size:16px}
+.sug{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:14px;color:var(--tx);font:inherit;font-size:14px;text-align:left;min-height:64px;cursor:pointer}
+.cin .cbar{border-radius:28px}.cin .cbar .btn{border-radius:50%;width:44px;min-height:44px}.cin{background:var(--bg)}
+.nav button i{display:flex;padding:4px 16px;border-radius:16px;transition:background .2s}.nav button{font-size:12px;min-height:58px}.nav .on{background:none}.nav .on i{background:var(--sf2)}
+.ava{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid var(--bd);background:var(--sf2);color:var(--ac);font:inherit;font-size:20px;font-weight:700;cursor:pointer}
+.exb{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:14px 16px;color:var(--tx);font:inherit;cursor:pointer}
+.qag{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.qa{background:none;border:0;color:var(--tx);font:inherit;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:6px 0;min-width:0}.qa .ti{width:54px;height:54px;border-radius:18px}
 </style></head><body>
 <div id="splash"><div class="lg"><svg width="56" height="56" viewBox="0 0 24 24" fill="none"><rect x="3" y="12" width="4.5" height="8" rx="1.6" fill="var(--ac)" opacity=".55"/><rect x="9.75" y="7" width="4.5" height="13" rx="1.6" fill="var(--ac)" opacity=".8"/><rect x="16.5" y="3" width="4.5" height="17" rx="1.6" fill="var(--ac)"/></svg></div><h1>ERS Education</h1><div class="sub">Sınav Takip</div><div class="bar"><i></i></div><div class="st" id="spt"></div></div>
 <div id="app"></div><div id="modal"></div>
@@ -229,8 +236,9 @@ return Object.entries(m).map(([k,c])=>{const a=k.split('||');return{d:a[0],t:a[1
 
 function render(){applyT();if(!SES)return authScreen();if(!S.user){if(!SES.p){$('#app').innerHTML='<p class="mu">Yükleniyor…</p>';return}S.user=userOf(SES.p);S.uid=SES.uid}
 const v={home,exams,sched,time:timev,exam:examv,notes,study,vids,cur,prof,admin:adminv}[tab]();$('#app').innerHTML=v+nav();if(tab==='prof')pst()}
-function nav(){const t=[['home','home','Ana'],['exams','list','Deneme'],['sched','cal','Program'],['time','clock','Süre'],['notes','note','Notlar'],['study','target','Koç'],['prof','user','Profil']];
-return '<div class="nav">'+t.map(x=>`<button data-tour="nav-${x[0]}" class="${(tab===x[0]||(x[0]==='study'&&(tab==='cur'||tab==='vids')))?'on':''}" onclick="go('${x[0]}')">${ic(x[1],22)}<span>${x[2]}</span></button>`).join('')+'</div>'}
+function nav(){const t=[['home','home','Ana'],['exams','list','Deneme'],['study','target','Koç'],['sched','cal','Program'],['prof','user','Profil']];
+const act=tab==='cur'||tab==='vids'?'study':tab==='time'||tab==='notes'||tab==='exam'||tab==='admin'?'home':tab;
+return '<div class="nav">'+t.map(x=>`<button data-tour="nav-${x[0]}" class="${act===x[0]?'on':''}" onclick="go('${x[0]}')"><i>${ic(x[1],22)}</i><span>${x[2]}</span></button>`).join('')+'</div>'}
 function go(t){tab=t;if(t==='study')cVis=15;render();scrollTo(0,0);if(t==='exam')exSync()}
 function goalInputs(e,t){return `<div class="g2" style="gap:12px">`+subsFor(e,t).map((a,i)=>`<div><div class="mu" style="margin-bottom:4px">${esc(a[0])} <span>(${a[1]})</span></div><input id="og${i}" type="number" inputmode="decimal" min="0" max="${a[1]}" step="0.25" placeholder="Net"></div>`).join('')+`</div>`}
 /* ---------- hesap (Supabase) ---------- */
@@ -281,13 +289,13 @@ catch(x){e.textContent=errTr(x)}finally{aBusy(false)}}
 async function login(){if(_abz)return;const m=$('#om').value.trim().toLowerCase(),p=$('#op').value,e=$('#oer');
 if(!mailOk(m)||!p){e.textContent='E-posta ve şifreni yaz.';return}
 aBusy(true);e.textContent='';
-try{const d=await sbFetch('/auth/v1/token?grant_type=password',{method:'POST',body:{email:m,password:p}});SES=keep(d);await loadProfile();switchData(SES.uid);S.user=userOf(SES.p);S.seenVer=VER;save();tab='home';render();toast('Hoş geldin '+S.user.name);sync()}
+try{const d=await sbFetch('/auth/v1/token?grant_type=password',{method:'POST',body:{email:m,password:p}});SES=keep(d);await loadProfile();switchData(SES.uid);S.user=userOf(SES.p);if(!S.exams.length)S.seenVer=VER;save();tab='home';render();toast('Hoş geldin '+S.user.name);await sync();if(!showNews(false))notice()}
 catch(x){SES=null;sesSave();if($('#oer'))$('#oer').textContent=errTr(x)}finally{aBusy(false)}}
 function logout(){ask('Hesabından çıkış yapılacak. Kayıtların bu telefonda kalır.',()=>{sbFetch('/auth/v1/logout?scope=local',{method:'POST'},SES&&SES.access).catch(()=>{});signedOut()},'Çıkış yap')}
 function delAccount(){ask('Hesabın sunucudan ve bu telefondaki kayıtların kalıcı olarak silinecek. Geri alınamaz.',async()=>{try{await api('/rest/v1/rpc/delete_my_account',{method:'POST',body:{}})}catch(e){toast(errTr(e));return}
 try{localStorage.removeItem(K+'@'+SES.uid);localStorage.removeItem(CK)}catch(e){}S=def();save();nClear().catch(()=>{});NL=null;_nl=false;CH=[];signedOut();toast('Hesabın silindi')},'Evet, hesabımı sil')}
 /* ---------- eşitleme (notlar ve fotoğraflar hariç) ---------- */
-const SYNC=['targets','sched','exams','tlog','plog','theme','pal','hoca','rem','auto','coachSeen','tourDone'];
+const SYNC=['targets','sched','exams','tlog','plog','theme','pal','hoca','rem','auto','coachSeen','tourDone','noticeSeen'];
 let _sy=false,_syT=null,_syAgain=false,syncMsg='Henüz eşitlenmedi.';
 const pick=()=>{const o={};SYNC.forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});o.key=S.exm.key||{};o.prog=S.exm.prog||{};return JSON.parse(JSON.stringify(o))};
 const hsh=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h};
@@ -362,12 +370,14 @@ function doc(h,a){let d=$$('legal');if(d)d.remove();d=document.createElement('di
 d.innerHTML=`<div style="max-width:640px;margin:auto"><button class="btn g s" onclick="$$('legal').remove()">‹ Geri</button><h1 style="margin-top:14px">${h}</h1><p class="mu">Sürüm ${TV} · 23.12.2026</p>${a.map(x=>`<div class="card"><b>${x[0]}</b><div class="mu dc">${x[1]}</div></div>`).join('')}</div>`;document.body.appendChild(d)}
 function terms(){doc("Kullanıcı Sözleşmesi ve Gizlilik Politikası",[["1. Geliştirici Bilgisi ve Kapsam", "<p>Sınav Takip (\"Uygulama\"), herhangi bir şirket, ticari işletme, kurum veya kuruluş tarafından değil; \"ERS Education\" proje adı altında faaliyet gösteren bağımsız ve bireysel tek bir geliştirici tarafından geliştirilmekte ve yönetilmektedir. Uygulamanın tasarım, kodlama, içerik ve iyileştirme süreçlerinde yapay zeka teknolojilerinden ve kullanıcı geri bildirimlerinden faydalanılmaktadır.</p>"], ["2. İşlenen Veriler", "<p>Uygulamaya kayıt olduğunuzda ve Uygulamayı kullandığınızda yalnızca hizmetin çalışması için gerekli olan aşağıdaki veriler işlenebilir:</p><ul><li>Kimlik ve Hesap Bilgileri: Ad/kullanıcı adı, e-posta adresi.</li><li>Kimlik Doğrulama Bilgileri: Şifreler, doğrudan okunabilir (açık metin) biçimde saklanmaz; güvenli kimlik doğrulama altyapısı (hashleme) aracılığıyla işlenir.</li><li>Kullanım ve Eğitim Verileri: Hedef sınav türü, bölüm/alan bilgisi, hedef netler, deneme sınavı netleri, ders programı, sınav analiz verileri.</li><li>İletişim ve Destek Verileri: Uygulama içi geri bildirimler ve destek e-postaları.</li></ul><p>Uygulama, yukarıda sayılanlar dışında hassas nitelikte özel kişisel veri (sağlık verisi, biyometrik veri, konum vb.) talep etmez ve işlemez.</p>"], ["3. Verilerin İşlenme Amaçları", "<p>Toplanan veriler yalnızca aşağıdaki amaçlarla işlenir:</p><ul><li>Kullanıcı hesabının oluşturulması ve yönetilmesi,</li><li>Deneme netleri, ders programı ve hedef takibinin sağlanması,</li><li>Sınav analizlerinin ve kişiselleştirilmiş istatistiklerin oluşturulması,</li><li>Teknik destek ve geri bildirimlerin yanıtlanması,</li><li>Uygulamanın performansının ve kullanıcı deneyiminin iyileştirilmesi,</li><li>Yasal yükümlülüklerin yerine getirilmesi.</li></ul>"], ["4. Veri Saklama, Altyapı ve Yurt Dışı Aktarım", "<p>Uygulamanın veritabanı ve kimlik doğrulama hizmetleri, üçüncü taraf bulut altyapı sağlayıcısı olan Supabase üzerinden sağlanmaktadır. Bu nedenle hesabınıza ve kullanımınıza ait veriler, Supabase’in yurt dışında bulunan sunucularında barındırılır ve işlenir.</p><p>Uygulamaya kayıt olup hizmetleri kullanmaya başlamanız, verilerinizin bu sözleşmede belirtilen amaçlarla yurt dışındaki Supabase sunucularında saklanmasına ve işlenmesine açık rıza verdiğiniz anlamına gelir.</p>"], ["5. Veri Güvenliği", "<p>Verilerinizin yetkisiz erişime, kayba veya kötüye kullanıma karşı korunması için güncel ve makul teknik/idari güvenlik önlemleri (şifreli veri aktarımı / HTTPS, güvenli kimlik doğrulama vb.) uygulanmaktadır. Bununla birlikte, internet üzerinden gerçekleştirilen hiçbir veri aktarımının veya elektronik depolama yönteminin %100 hatasız ve mutlak güvenli olduğu garanti edilemez.</p>"], ["6. Üçüncü Taraflarla Paylaşım ve Yasal Talepler", "<p>Kişisel verileriniz hiçbir şekilde satılmaz, kiralanmaz ve reklam/pazarlama amacıyla üçüncü taraflarla paylaşılmaz. Veriler yalnızca aşağıdaki durumlarda ve yalnızca zorunlu olduğu ölçüde paylaşılabilir:</p><ul><li>Hizmetin teknik olarak sunulabilmesi için zorunlu olan altyapı sağlayıcısı (Supabase) kapsamında,</li><li>Yetkili mahkemeler, savcılıklar, kolluk kuvvetleri veya diğer resmi kurumların mevzuata uygun ve bağlayıcı talepleri halinde.</li></ul>"], ["7. Veri Saklama Süresi ve Hesap Silme", "<p>Verileriniz, hesabınız aktif olduğu sürece saklanır. Hesabınızı dilediğiniz zaman uygulama içindeki \"Profil &gt; Hesabı Sil\" (veya ilgili hesap silme) adımından kalıcı olarak silebilirsiniz. Uygulama içi silme işlemi veya destek e-postası üzerinden yapılan silme talebi sonucunda; hesabınız ve Supabase sunucularında tutulan size ait tüm veriler (e-posta, profil bilgileri, deneme netleri, ders programı ve analiz kayıtları) sistemden kalıcı olarak silinir (yedekleme döngüleri hariç en geç 30 gün içinde tamamen temizlenir).</p>"], ["8. Çocukların ve Reşit Olmayanların Gizliliği", "<p>Uygulama LGS ve üstü sınavlara hazırlanan öğrencilere yönelik olduğundan 18 yaşından küçük kullanıcılar tarafından kullanılabilir. 18 yaşından küçük kullanıcıların (ve ilgili mevzuat kapsamında veli/vasi izni gerektiren yaş gruplarının) uygulamaya kayıt olmadan önce ebeveynlerinin veya yasal vasilerinin bilgisi ve onayını almaları gerekmektedir. Bir veli/vasi, reşit olmayan çocuğunun bilgilerinin kendi onayı olmadan işlendiğini düşünüyorsa aşağıdaki iletişim adresinden verilerin silinmesini talep edebilir.</p>"], ["9. Kullanıcı Hakları (KVKK m.11)", "<p>6698 sayılı Kişisel Verilerin Korunması Kanunu’nun 11. maddesi uyarınca geliştiriciye başvurarak aşağıdaki haklara sahipsiniz:</p><ul><li>Kişisel verilerinizin işlenip işlenmediğini öğrenme,</li><li>İşlenmişse buna ilişkin bilgi talep etme,</li><li>İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme,</li><li>Yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme,</li><li>Eksik veya yanlış işlenmişse düzeltilmesini isteme,</li><li>Şartların oluşması halinde silinmesini veya yok edilmesini isteme,</li><li>Düzeltme/silme işlemlerinin aktarıldığı üçüncü kişilere bildirilmesini isteme,</li><li>İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle aleyhinize bir sonucun ortaya çıkmasına itiraz etme,</li><li>Kanuna aykırı işleme nedeniyle zarara uğramanız halinde zararın giderilmesini talep etme.</li></ul>"], ["10. Sorumluluk Sınırı ve Değişiklikler", "<p>Sınav Takip bireysel olarak geliştirilen bir yardımcı araçtır; resmi sınav kurumlarıyla (ÖSYM, MEB vb.) herhangi bir bağlantısı yoktur. Uygulama içi analizler ve hesaplamalar bilgilendirme amaçlıdır. Geliştirici; bakım, güvenlik veya geliştirme süreçleri kapsamında uygulamayı güncelleyebilir, erişimi geçici olarak kısıtlayabilir veya hizmeti sonlandırabilir. Bu sözleşme ve gizlilik politikasında önemli bir değişiklik yapılması halinde kullanıcılar uygulama içi bildirim veya kayıtlı e-posta adresi üzerinden bilgilendirilir.</p>"], ["11. İletişim", "<p>Veri güvenliği, KVKK kapsamındaki haklarınız, hesap silme talepleriniz ve her türlü soru/geri bildiriminiz için iletişim adresi:</p><p>E-posta: appdesteksinav@gmail.com</p>"], ["Not", "<p>Bu metin genel bilgilendirme amaçlı bir taslaktır. Hukuki danışmanlık yerine geçmez.</p>"]])}
 const privacy=terms;
+function notice(){if(!S.user||S.noticeSeen)return;S.noticeSeen=true;save();
+modal(`<h1>Sayın kullanıcılar</h1><div class="card"><p>Bu platform (uygulama), yalnızca sınav sürecinde hazırlanmanıza ve çalışmanıza destek verme amacıyla tek bir geliştirici tarafından organize edilmiştir; kurum, kuruluş veya şirket değildir.</p><p style="margin-top:10px">Geliştirme aşaması devam etmektedir ve geri bildirimleriniz bu sürece hız kazandırmaktadır.</p></div><button class="btn" style="width:100%" onclick="closeM()">Anladım</button><button class="btn g" style="width:100%;margin-top:8px" onclick="closeM();fbOpen()">Geri bildirim yaz</button>`)}
 function intro(){modal(`<h1>Kısaca nasıl kullanılır?</h1>
 <div class="card"><b>Denemeler</b><p class="mu">Doğru ve yanlış sayını gir; net otomatik hesaplanır (Net = Doğru − Yanlış ÷ 4). Yanlış yaptığın konuları işaretle.</p></div>
 <div class="card"><b>Program</b><p class="mu">Saat aralığını söyle, haftalık tabloyu uygulama hazırlasın. Haftada bir gün dinlenme günüdür.</p></div>
 <div class="card"><b>Çalış</b><p class="mu">Hedefinin altında kalan dersler ve sık yanlış yaptığın konular burada listelenir.</p></div>
 <div class="card"><b>Müfredat</b><p class="mu">Derslerin konu listesi ve konuların sınavda ne kadar sık çıktığına dair genel rehber.</p></div>
-<div class="row" style="margin-top:12px"><button class="btn g" style="flex:1" onclick="closeM()">Geç</button><button class="btn" style="flex:1" onclick="closeM();tour(0)">Rehberi başlat</button></div>`)}
+<div class="row" style="margin-top:12px"><button class="btn g" style="flex:1" onclick="closeM();notice()">Geç</button><button class="btn" style="flex:1" onclick="closeM();tour(0)">Rehberi başlat</button></div>`)}
 function chart(){const e=sorted();if(e.length<2)return'<p class="mu">Grafik için en az 2 deneme gerekir.</p>';
 const v=e.map(total),mn=Math.min(...v),mx=Math.max(...v),r=(mx-mn)||1,W=300,H=90;
 const p=v.map((y,i)=>[10+i*(W-20)/(v.length-1),H-10-(y-mn)/r*(H-24)]);
@@ -390,15 +400,17 @@ const open=!!S.todayOpen,row=(x,i,line)=>`<div class="row" style="padding:14px 0
 const body=open?it.map((x,i)=>row(x,i,true)).join(''):nx<0?'<div class="mu" style="padding:12px 0;border-top:1px solid var(--bd)">Bugünkü dersler bitti.</div>':row(it[nx],nx,true);
 return `<h2>Bugün</h2><div class="card" style="padding:6px 18px"><div class="row sp" style="cursor:pointer;min-height:48px" role="button" aria-expanded="${open}" onclick="todayToggle()"><b>${it.length} ders</b><span class="row mu" style="gap:6px">${open?'Küçült':'Tümünü gör'}${ic(open?'chevU':'chevD',22)}</span></div>${body}</div>`}
 function home(){const e=sorted(),l=e[e.length-1],pr=e.length>1?e[e.length-2]:null,w=warns().slice(0,2),u=S.user,df=l&&pr?r1(total(l)-total(pr)):null;
-const td=dateStr();
-const tile=(ic_,t,f)=>`<button class="tile" onclick="${f}"><span class="ti">${ic(ic_,22)}</span>${t}</button>`;
-return `${isAdm()?'<button class="btn" style="width:100%;margin-bottom:14px" onclick="adGo()">Admin paneli</button>':''}<div class="mu" id="hdate">${td}</div><h1 style="margin-top:2px">${greet()}, ${esc(u.name)}</h1>
-${goalsCard()}<div class="card hero" data-tour="home-card"><div class="row sp"><span class="mu">Son deneme</span>${df!==null?`<span class="pill" style="color:${df>=0?'var(--ac)':'var(--er)'}">${df>=0?'▲':'▼'} ${Math.abs(df)}</span>`:''}</div>
-<div style="font-size:44px;font-weight:700;line-height:1.1;margin:6px 0 2px">${l?total(l):'—'}</div><div class="mu">${l?esc(l.name)+' · toplam net':'Henüz deneme yok'}</div>
-${l?chart():'<button class="btn" style="margin-top:18px;width:100%" onclick="exForm()">İlk denemeni ekle</button>'}</div>
+const q=(i,t,f)=>`<button class="qa" onclick="${f}"><span class="ti">${ic(i,22)}</span>${t}</button>`;
+return `${isAdm()?'<button class="btn g" style="width:100%;margin-bottom:14px" onclick="adGo()">Admin paneli</button>':''}
+<div class="row sp" style="gap:12px"><div style="min-width:0"><h1 style="margin:0;font-size:24px">${greet()}, ${esc(u.name)}</h1><div class="mu" id="hdate">${dateStr()}</div></div><button class="ava" aria-label="Profil" onclick="go('prof')">${esc((u.name[0]||'?').toUpperCase())}</button></div>
+<div class="card hero" data-tour="home-card"><div class="row sp"><span class="mu">Son deneme · toplam net</span>${df!==null?`<span class="pill" style="color:${df>=0?'var(--ac)':'var(--er)'}">${df>=0?'▲':'▼'} ${Math.abs(df)}</span>`:''}</div>
+<div style="font-size:48px;font-weight:700;line-height:1.1;margin:6px 0 2px">${l?total(l):'—'}</div><div class="mu">${l?esc(l.name):'Henüz deneme yok'}</div>
+${e.length>1?chart():''}<button class="btn" style="margin-top:14px;width:100%" onclick="exForm()">${ic('plus')}${l?'Yeni deneme':'İlk denemeni ekle'}</button></div>
+<button class="exb" onclick="go('exam')"><span class="ti">${ic('doc',22)}</span><span style="flex:1"><b>Sınav çöz</b><span class="mu" style="display:block">PDF deneme ve testler</span></span><span style="font-size:24px">›</span></button>
+<div class="qag" data-tour="home-new">${q('clock','Süre',"go('time')")}${q('note','Notlar',"go('notes')")}${q('play','Videolar',"go('vids')")}${q('book','Müfredat',"go('cur')")}</div>
 ${todayCard()}
 ${w.length?'<h2>Dikkat</h2>'+w.map(x=>`<div class="card w">${esc(x.t)}</div>`).join(''):''}
-<h2>Hızlı erişim</h2><div class="tiles" data-tour="home-new">${tile('plus','Yeni deneme','exForm()')}${tile('clock','Süre tut',"go('time')")}${tile('cal','Programım',"go('sched')")}${tile('note','Not ekle',"go('notes')")}${tile('target','Koç',"go('study')")}${tile('play','Konu videoları',"go('vids')")}<button class="tile" style="grid-column:1/-1;flex-direction:row;align-items:center;min-height:0;gap:14px" onclick="go('exam')"><span class="ti">${ic('doc',22)}</span><span><b>Sınav</b><span class="mu" style="display:block;font-weight:400">PDF deneme ve testlerini uygulamada çöz</span></span></button></div>`}
+<h2>Hedefler</h2>${goalsCard()}`}
 /* ---------- grafikler ---------- */
 let cg={s:'Toplam',m:'net'};
 const lbl=e=>e.date?e.date.slice(8,10)+'.'+e.date.slice(5,7):'';
@@ -627,7 +639,7 @@ const bTanit=()=>`<b>Sınav Takip</b> · ERS Education<br>Deneme netlerini kayde
 const bYat=()=>`<b>Yatırımcı özeti</b> · Sınav Takip v${VER}${ul(['Sorun: Öğrenciler deneme sonuçlarını, programlarını ve eksik konularını farklı yerlerde tutuyor; neye çalışacaklarını veriye bakarak göremiyor.','Çözüm: Tek uygulamada net takibi, hedef, otomatik program, not, süre / hız analizi ve Koç analizi.','Fark: İnternetsiz de çalışır, bağlanınca eşitler; Türkiye sınav formatlarına göre kurulu.','Durum: Çalışan Android sürümü ve hesap sistemi var.'])}<b>Seçenekler (karar verilmedi, öneri):</b>${ul(['Gelir modeli: ek özellikler için premium sürüm ya da kurum / dershane lisansı','Yol haritası: cihazlar arası eşitleme, üretken yapay zekâ destekli Koç, iOS sürümü'])}<b>Dürüst sınırlar:</b>${ul(['Koç şu an kural tabanlı bir analiz sistemidir, üretken yapay zekâ değildir','Elimde kullanıcı sayısı gibi ölçüm verisi yok; bu yüzden pazar ya da büyüme iddiası öne sürmüyorum'])}`;
 function bHiz(){const st=tStats(),l=S.plog[S.plog.length-1];if(!S.tlog.length&&!l)return `Henüz süre ya da hız verin yok. Süre sekmesinde sayaç tutabilir, soru hızını analiz ettirebilirsin.<br><button class="btn s g" style="margin-top:10px" onclick="go('time')">Süre sekmesi</button>`;
 return `<b>Süre ve hız</b>${ul([`Bu hafta ${hm(st.wk)}, bugün ${hm(st.td)} çalıştın.`,l?`Son hız analizin (${l.subj}): soru başına ${r1(l.pace)} sn, ${vOf(l.ratio).toLowerCase()}.`:'Henüz hız analizi yapmadın.'])}<button class="btn s g" style="margin-top:6px" onclick="go('time')">Süre sekmesi</button>`}
-function cAnswer(t){const q=nz(t),nod=`Henüz deneme verin yok. Denemeler sekmesinden ilk denemeni ekle, sonra analiz yapabilirim.<br><button class="btn s g" style="margin-top:10px" onclick="exForm()">Deneme ekle</button>`;
+function cBase(t){const q=nz(t),nod=`Henüz deneme verin yok. Denemeler sekmesinden ilk denemeni ekle, sonra analiz yapabilirim.<br><button class="btn s g" style="margin-top:10px" onclick="exForm()">Deneme ekle</button>`;
 if(/^(merhaba|selam|naber|hey)/.test(q))return [`Merhaba ${esc(S.user.name)}! Ne yapalım?`];
 if(/tesekkur|sag ol|eyvallah/.test(q))return ['Rica ederim. Başka bir şey sorabilirsin.'];
 if(/yardim|ne yapabil|neler yap|yetki|kimsin|ne is yar/.test(q))return [bCap()];
@@ -647,7 +659,6 @@ if(/hata|yanlis|konu|eksik/.test(q))return [bErr()];
 if(/plan|haftalik|program|ne kadar calis/.test(q))return [bPlan(d)];
 if(/video|izle|anlat/.test(q))return [bVid(d)];
 return [`Bunu tam anlayamadım. Şunları sorabilirsin: "analiz yap", "hangi derse ağırlık vermeliyim", "netim düşüyor mu", "hedefime ne kadar uzağım", "tekrar eden hatalarım". Ayrıca bir dersin adını yazarsan o dersi analiz ederim.`]}
-const cHtml=()=>{const vis=CH.slice(-cVis);return (CH.length>cVis?`<div style="text-align:center"><button class="btn s g" onclick="cMore()">${ic('up',16)}Geçmişi görüntüle</button></div>`:'')+vis.map(m=>m.r==='u'?`<div class="ub">${m.h}</div>`:`<div class="krow"><span class="kav">${ic('target',18)}</span>${m.ty?'<div class="kb"><span class="dots3"><i></i><i></i><i></i></span></div>':m.live?`<div class="kb" id="live" onclick="_skip=true">${m.part||''}</div>`:`<div class="kb">${m.h}</div>`}</div>`).join('')};
 function nearBottom(){try{if(innerHeight+scrollY>=document.documentElement.scrollHeight-170)scrollTo(0,1e7)}catch(e){}}
 function cRef(sc=true){const e=$('#cm');if(e)e.innerHTML=cHtml();if(sc){try{scrollTo(0,1e7)}catch(x){}}}
 function cMore(){let h0=0,y0=0;try{h0=document.documentElement.scrollHeight;y0=scrollY}catch(e){}cVis=Math.min(50,cVis+15);cRef(false);try{scrollTo(0,y0+document.documentElement.scrollHeight-h0)}catch(e){}}
@@ -658,12 +669,51 @@ m.part=m.h}
 async function cReply(arr){for(const h of arr){const m={r:'k',ty:1};CH.push(m);cTrim();cRef();await sleep(450+Math.min(500,h.length/10));m.ty=0;m.live=1;m.part='';m.h=h;cRef();await typeMsg(m);m.live=0;m.part='';chatSave();cRef(false)}}
 async function cAsk(t){if(_cbz||!String(t).trim())return;_cbz=true;CH.push({r:'u',h:esc(t)});cTrim();chatSave();cRef();try{await cReply(cAnswer(t))}finally{_cbz=false}}
 function cSend(){const i=$('#ci');if(!i)return;const t=i.value.trim();if(!t)return;i.value='';cAsk(t)}
-function study(){if(!CH.length&&!_cbz){const u=S.user,seen=S.coachSeen,intro=seen?[`Tekrar hoş geldin ${esc(u.name)}. Ne yapalım?`]:[`Merhaba ${esc(u.name)}! Ben senin <b>Koç</b>'unum. Deneme verilerine bakıp neye ağırlık vermen gerektiğini söylerim.`,bCap()];
-if(!seen){S.coachSeen=true;save()}_cbz=true;setTimeout(()=>cReply(intro).finally(()=>{_cbz=false}),250)}
-setTimeout(()=>{try{scrollTo(0,1e7)}catch(e){}},40);
-return `${subtabs()}<div class="row" style="gap:12px;margin:6px 0 16px"><span class="kav" style="width:44px;height:44px;border-radius:16px">${ic('target',22)}</span><div><h1 data-tour="st-top" style="margin:0;font-size:24px">Koç</h1><div class="mu">Analiz asistanın · veriler telefonda kalır</div></div></div>
+/* ---------- Koç: yazım hatası, bağlam, plan, tekrar, anlatım, mini test ---------- */
+const VOC='analiz agirlik oncelik hangi calisayim bugun haftalik program tekrar takvimi anlat konu test sorusu hedef yanlis hatalar video matematik turkce tarih cografya fizik kimya biyoloji paragraf problem yuzde ucgen noktalama'.split(' ');
+const near=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))};
+const fixQ=t=>nz(t).split(/\s+/).map(w=>w.length<5||VOC.includes(w)?w:VOC.find(v=>v.length>4&&near(w,v))||w).join(' ');
+const LES=[['paragraf','Paragraf','Önce soruyu, sonra paragrafı oku. Ana düşünce tüm metni kapsar; yardımcı düşünce tek bir ayrıntıdır. “Değinilmemiştir” sorularında şıkları metinle tek tek eşleştir.'],
+['yuzde','Yüzde','Bir sayının %a’sı = sayı × a / 100. %20 artış: × 1,20. %20 indirim: × 0,80. Art arda %20 artış ve %20 indirim sonucu 0,96 katıdır, yani %4 azalır.'],
+['ucgen','Üçgenler','İç açılar toplamı 180°. Dik üçgende a² + b² = c². Alan = taban × yükseklik / 2. Sık üçlüler: 3-4-5, 5-12-13, 8-15-17.'],
+['problem','Problemler','1) Bilinmeyeni adlandır. 2) Cümleyi denkleme çevir. 3) Çöz ve soruda isteneni kontrol et. Hız problemlerinde yol = hız × zaman.'],
+['uslu','Üslü sayılar','aᵐ·aⁿ = aᵐ⁺ⁿ, aᵐ/aⁿ = aᵐ⁻ⁿ, (aᵐ)ⁿ = aᵐⁿ, a≠0 için a⁰ = 1, a⁻ⁿ = 1/aⁿ.'],
+['noktalama','Noktalama','Virgül eş görevli ögeleri ayırır. Noktalı virgül, içinde virgül bulunan grupları ayırır. İki nokta açıklama ya da örnek öncesinde kullanılır.'],
+['kuvvet','Kuvvet ve hareket','Net kuvvet = kütle × ivme. Net kuvvet sıfırsa cisim durur ya da sabit hızla gider. Ağırlık = m × g.'],
+['hucre','Hücre','Mitokondri oksijenli solunum, ribozom protein sentezi, kloroplast fotosentez yapar. Bitki hücresinde hücre duvarı vardır.'],
+['kurtulus','Kurtuluş Savaşı','Sıra: Samsun (19 Mayıs 1919), TBMM’nin açılışı (23 Nisan 1920), Sakarya (1921), Büyük Taarruz (1922), Lozan (24 Temmuz 1923).']];
+const QB=[['%15’i 30 olan sayı kaçtır?',['150','200','450'],1,'30 × 100 / 15 = 200'],['2³ · 2² kaçtır?',['32','64','10'],0,'2⁵ = 32'],['Dik kenarları 6 ve 8 olan üçgenin hipotenüsü?',['12','14','10'],2,'36 + 64 = 100'],['3x − 7 = 11 ise x?',['6','4','8'],0,'3x = 18'],
+['Hangisinin yazımı doğrudur?',['Herşey','Her şey','Her-şey'],1,'“Her şey” ayrı yazılır.'],['TBMM hangi yıl açıldı?',['1919','1923','1920'],2,'23 Nisan 1920'],['Lozan Antlaşması’nın yılı?',['1923','1922','1921'],0,'24 Temmuz 1923'],['Protein sentezi nerede yapılır?',['Koful','Ribozom','Lizozom'],1,'Ribozom protein sentezler.'],
+['Net kuvvet birimi nedir?',['Joule','Watt','Newton'],2,'Kuvvet Newton ile ölçülür.'],['Suyun kimyasal formülü?',['H₂O','CO₂','O₂'],0,'İki hidrojen, bir oksijen.'],['Türkiye’nin en uzun nehri (tümü ülke içinde)?',['Fırat','Kızılırmak','Sakarya'],1,'Kızılırmak']];
+function qAsk(){const i=Math.floor(Math.random()*QB.length),q=QB[i];return `<b>Mini test</b><br>${q[0]}<br>${q[1].map((o,j)=>`<button class="btn s g" style="margin:8px 6px 0 0" onclick="qAns(${i},${j})">${o}</button>`).join('')}`}
+async function qAns(i,j){if(_cbz)return;const q=QB[i];_cbz=true;CH.push({r:'u',h:esc(q[1][j])});cRef();try{await cReply([(j===q[2]?'<b>Doğru!</b> ':'<b>Yanlış.</b> Doğru cevap: '+q[1][q[2]]+'. ')+q[3]+`<br><button class="btn s g" style="margin-top:10px" onclick="cAsk('Mini test')">Sıradaki soru</button>`])}finally{_cbz=false}}
+/* yanlış konular: denemeden 1, 3, 7, 14, 30 gün sonra tekrar */
+function review(){const m={};sorted().forEach(e=>Object.entries(e.wrong||{}).forEach(([d,l])=>l.forEach(t=>m[d+' · '+t]=dayStart(e.date||Date.now()))));const today=dayStart(Date.now());
+return Object.entries(m).map(([k,d])=>{const g=[1,3,7,14,30].find(n=>d+n*864e5>=today);return g?{k,at:d+g*864e5}:null}).filter(Boolean).sort((a,b)=>a.at-b.at).slice(0,8)}
+const bRev=()=>{const r=review();return r.length?`<b>Tekrar takvimi</b>${ul(r.map(x=>x.k+': '+(x.at<=dayStart(Date.now())?'bugün':new Date(x.at).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}))))}`:'<b>Tekrar takvimi</b><br>Deneme eklerken yanlış konuları işaretlersen tekrar günlerini çıkarırım.'};
+function bDay(week){const d=cData(),L=(d.pr.length?d.pr:d.res).map(r=>r.n),S2=L.length?L:subs().map(a=>a[0]),due=review().filter(x=>x.at<=dayStart(Date.now())).map(x=>x.k);
+if(week){const i0=(new Date().getDay()+6)%7;let n=0;return `<b>7 günlük plan</b>${ul(Array.from({length:7},(_,i)=>{const g=(i0+i)%7;return DAYS[g]+': '+(g===S.sched.rest?'dinlenme':S2[n%S2.length]+' + '+S2[++n%S2.length])}))}`}
+return `<b>Bugünkü planın</b>${ul([`1. blok (40 dk): ${S2[0]} konu tekrarı`,`2. blok (40 dk): ${S2[1%S2.length]} soru çözümü`,due.length?`Tekrar (20 dk): ${due.slice(0,3).join(', ')}`:'Tekrar (20 dk): dünkü yanlışların'])}`}
+let lastS='';
+function cAnswer(t){const raw=String(t).trim(),q=fixQ(raw);
+const n=q.match(/(\d+)\s*dogru.*?(\d+)\s*yanlis/);if(n)return [`Netin: <b>${net(+n[1],+n[2])}</b> (${n[1]} − ${n[2]} ÷ 4)`];
+if(/^[\d\s+\-*\/().,x×÷]+$/.test(raw)&&/\d\s*[+\-*\/x×÷]/.test(raw)){try{const v=Function('return '+raw.replace(/[x×]/g,'*').replace(/÷/g,'/').replace(/,/g,'.'))();if(isFinite(v))return [`${esc(raw)} = <b>${Math.round(v*1e6)/1e6}</b>`]}catch(e){}}
+if(/mini test|test et|soru sor|quiz/.test(q))return [qAsk()];
+if(/tekrar takvimi|ne zaman tekrar/.test(q))return [bRev()];
+if(/bugun/.test(q)&&/calis|plan|yap/.test(q))return [bDay()];
+if(/7 gun|haftalik plan|bu hafta/.test(q)&&!/kac saat|ne kadar/.test(q))return [bDay(true)];
+const l=LES.find(x=>q.includes(x[0]));if(l&&!/video|net/.test(q))return [`<b>${l[1]}</b><br>${l[2]}<br>${vlink('Matematik Türkçe Tarih Fizik Biyoloji'.split(' ')[{paragraf:1,noktalama:1,kurtulus:2,kuvvet:3,hucre:4}[l[0]]||0],l[1],'Video izle')}`];
+if(/anlat/.test(q)&&!/uygulama/.test(q))return [`Hazır anlatımım olan konular: ${LES.map(x=>x[1]).join(', ')}. Başka konu için Videolar sekmesine bakabilirsin.`];
+const s=subs().map(a=>a[0]).find(a=>q.includes(nz(a.replace(/^(TYT|AYT|YDT) /,'')).split(/[-\s]/)[0]));if(s)lastS=s;
+return cBase(!s&&lastS&&/^(peki|onun|bunun|bu ders|o ders|video)/.test(q)?q+' '+nz(lastS.replace(/^(TYT|AYT|YDT) /,'')):q)}
+/* ---------- Koç sayfası ---------- */
+const ASK=['Bugün ne çalışayım?','Analiz yap','Mini test','Tekrar takvimi','7 günlük plan','Konu anlat'];
+const cHtml=()=>{if(!CH.length)return `<div style="text-align:center;padding:36px 0 8px"><h2 style="font-size:23px;margin:0 0 6px">${greet()}, ${esc(S.user.name)}</h2><div class="mu">Bugün sana nasıl yardım edeyim?</div></div><div class="g2">${ASK.slice(0,4).map(q=>`<button class="sug" onclick="cAsk('${q}')">${q}</button>`).join('')}</div>`;
+return (CH.length>cVis?`<div style="text-align:center"><button class="btn s g" onclick="cMore()">Geçmişi görüntüle</button></div>`:'')+CH.slice(-cVis).map(m=>m.r==='u'?`<div class="ub">${m.h}</div>`:`<div class="kb"${m.live?' id="live" onclick="_skip=true"':''}>${m.ty?'<span class="dots3"><i></i><i></i><i></i></span>':m.live?m.part||'':m.h}</div>`).join('')};
+function cNew(){if(_cbz)return;CH=[];lastS='';chatSave();cRef()}
+function study(){return `${subtabs()}<div class="row sp"><h1 data-tour="st-top" style="margin:0;font-size:22px">Koç</h1><button class="btn s g" onclick="cNew()">${ic('plus',16)}Yeni sohbet</button></div>
 <div class="chat" id="cm">${cHtml()}</div>
-<div class="cin"><div class="qrs">${CHIPS.map(q=>`<button class="qr" data-q="${esc(q)}" onclick="cAsk(this.dataset.q)">${esc(q)}</button>`).join('')}</div><div class="cbar"><input id="ci" placeholder="Koç'a bir şey sor…" autocomplete="off" onkeydown="if(event.key==='Enter')cSend()"><button class="btn" aria-label="Gönder" onclick="cSend()">${ic('send',20)}</button></div></div>`}
+<div class="cin"><div class="qrs">${ASK.map(q=>`<button class="qr" onclick="cAsk('${q}')">${q}</button>`).join('')}</div><div class="cbar"><input id="ci" placeholder="Koç’a mesaj yaz" autocomplete="off" onkeydown="if(event.key==='Enter')cSend()"><button class="btn" aria-label="Gönder" onclick="cSend()">${ic('up',20)}</button></div></div>`}
 /* ---------- konu videoları ---------- */
 /* Kanal listeleri YKS YouTube kanal derlemelerine dayanır; popülerlik ölçülmez, tercih edilebilir. */
 const HOCA={'Türkçe':['Rüştü Hoca ile Türkçe','Fulya Hoca','Benim Hocam Kadir Gümüş','Kampüs Türkçe','Önder Hoca','Hocalara Geldik'],
@@ -719,7 +769,7 @@ ${sec('hak','book','Hakkında','Sürüm '+VER,`<p style="margin:0"><b>Sınav Tak
 <div class="row" style="margin:12px 0"><button class="btn g" style="flex:1" onclick="logout()">Çıkış yap</button></div>
 ${sec('teh','trash','Tehlikeli alan','Tüm verileri sil',`<p class="mu">Tüm denemeler, programlar, notlar ve profil kalıcı olarak silinir.</p><button class="btn d" style="margin-top:6px" onclick="rs()">${ic('trash')}Tüm verileri sil</button><button class="btn d" style="margin-top:6px" onclick="delAccount()">${ic('trash')}Hesabımı sil</button>`)}`}
 /* ---------- geri bildirim ---------- */
-const MAIL='appdesteksinav@gmail.com',VER='1.1.0';
+const MAIL='appdesteksinav@gmail.com',VER='2.0.0';
 let fb={t:'Öneri'};
 function faqList(q){const n=nz(q||''),L=FAQ.filter(f=>!n||nz(f.q+' '+f.a).includes(n)||f.k.some(w=>(' '+n).includes(' '+w)));
 return L.length?L.map(f=>`<details class="acc" style="border-radius:16px"><summary style="padding:14px 16px"><b style="flex:1">${esc(f.q)}</b><span class="chev">${ic('chevD',18)}</span></summary><div class="accb" style="padding:0 16px 16px"><p class="mu" style="font-size:15px">${esc(f.a)}</p>${f.g?`<button class="btn s g" style="margin-top:10px" onclick="closeM();go('${f.g}')">${f.gl||'Git'}</button>`:''}</div></details>`).join(''):'<div class="card mu">Eşleşen soru bulunamadı. Geri bildirim formundan sorabilirsin.</div>'}
@@ -799,8 +849,8 @@ if('serviceWorker' in navigator&&!window.Capacitor)addEventListener('load',()=>n
 const TOUR=[
 ['home','[data-tour=home-goals]','Hedeflerim','Her ders için hedef netini burada görür, Düzenle ile değiştirirsin. Çubuk, son denemenin hedefe ne kadar yakın olduğunu gösterir.'],
 ['home','[data-tour=home-card]','Ana sayfa','Son denemenin toplam neti ve gelişim grafiğin burada durur. Netin yükseliyor mu düşüyor mu, bir bakışta görürsün. Hedefinin altında kalan derslerle ilgili uyarılar da bu sayfada çıkar.'],
-['home','[data-tour=home-new]','Hızlı başlangıç','Buradan hemen yeni deneme ekleyebilir ya da "Çalışılacaklar" sayfasına geçebilirsin.'],
-['home','[data-tour=nav-exams]','Alt menü','Uygulamanın bölümleri burada: Denemeler, Program, Çalış, Müfredat ve Profil. Şimdi hepsini sırayla göstereceğim.'],
+['home','[data-tour=home-new]','Hızlı başlangıç','Süre sayacı, notlar, konu videoları ve müfredat buradan açılır.'],
+['home','[data-tour=nav-exams]','Alt menü','Uygulamanın bölümleri burada: Ana sayfa, Deneme, Koç, Program ve Profil. Şimdi sırayla göstereceğim.'],
 ['exams','[data-tour=ex-add]','Deneme ekle','Her ders için doğru ve yanlış sayını girersin, net otomatik hesaplanır (Doğru − Yanlış ÷ 4). Kaydederken yanlış yaptığın konuları da işaretlersin; uygulama en çok hata yaptığın konuları bulur.'],
 ['exams','[data-tour=ex-goal]','Net hedeflerin','Ders başına hedef net belirle. Netin hedefin altında kalırsa veya üst üste düşerse uygulama seni uyarır.'],
 ['exams','[data-tour=ex-chart]','Gelişim grafiği','Netini, doğru ve yanlış sayılarını grafikte izle. Üstteki ders düğmeleriyle dersi, sağdaki düğmelerle Net veya Doğru/Yanlış görünümünü seç. Kesikli çizgi hedefindir.'],
@@ -826,7 +876,7 @@ function tpos(){const s=TOUR[_ti];if(!_ton||!s)return;const el=$(s[1]),h=$('#th'
 h.style.cssText=`left:${r.left-d}px;top:${r.top-d}px;width:${r.width+d*2}px;height:${r.height+d*2}px`;
 if(r.top+r.height/2>innerHeight/2){p.style.top='calc(12px + env(safe-area-inset-top))';p.style.bottom='auto'}else{p.style.bottom='calc(12px + env(safe-area-inset-bottom))';p.style.top='auto'}}
 function tnext(){_ti++;if(_ti>=TOUR.length)tend();else tstep()}
-function tend(){_ton=false;const o=$('#tour');if(o)o.remove();S.tourDone=true;save();tab='home';render();scrollTo(0,0)}
+function tend(){_ton=false;const o=$('#tour');if(o)o.remove();S.tourDone=true;save();tab='home';render();scrollTo(0,0);notice()}
 /* ---------- hatırlatıcılar ---------- */
 let _remS=null,_remTm=[];
 const MOT=['Küçük adımlar büyük farklar yaratır.','Bugünkü emeğin, sınav günü rahatlığın olur.','Başlamak işin yarısı. Haydi!','Bir konu daha, hedefe bir adım daha yakın.','Önce çalış, sonra gönül rahatlığıyla dinlen.','Düzenli çalışan yorulmaz, kazanır.','Telefonu bırakıp masaya geçme zamanı.','Hedefin seni bekliyor.','Dünkü seni geçmek için bugünü değerlendir.','Az da olsa her gün, çok da olsa hiç değil.'];
@@ -934,7 +984,12 @@ let V={doc:null,pages:[],gen:0,f:null,mode:'orta',t:0};
 const PM=[['kucuk','Küçük'],['orta','Orta'],['buyuk','Büyük'],['orijinal','Orijinal']];
 const pdfScaleFor=(mode,pw,cw)=>{const fit=Math.max(.2,(cw-20)/pw);return mode==='kucuk'?fit*.7:mode==='buyuk'?fit*1.6:mode==='orijinal'?96/72:fit};
 const $$=id=>document.getElementById(id);
-function loadPdfJs(){return new Promise((ok,no)=>{if(window.pdfjsLib)return ok();const sc=document.createElement('script');sc.src='pdf.min.js';sc.onload=()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';ok()}catch(e){no(e)}};sc.onerror=()=>no(new Error('PDF görüntüleyici dosyası bulunamadı.'));document.head.appendChild(sc)})}
+const PDFCDN='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+function addJs(src){return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>{sc.remove();no()};document.head.appendChild(sc)})}
+/* önce uygulamanın içindeki okuyucu, yoksa internetten */
+async function loadPdfJs(){if(window.pdfjsLib)return;let base='';
+try{await addJs('pdf.min.js');if(!window.pdfjsLib)throw 0}catch(e){base=PDFCDN;try{await addJs(base+'pdf.min.js')}catch(x){}}
+if(!window.pdfjsLib)throw new Error('PDF okuyucu yüklenemedi. İnternetini kontrol et.');pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js'}
 function pdfRelease(p){if(p.done||p.canvas.width){p.canvas.width=0;p.canvas.height=0}p.done=false}
 async function pdfRender(p){if(p.busy||p.done)return;p.busy=true;const g=V.gen;try{const pg=await V.doc.getPage(p.n),dpr=Math.min(window.devicePixelRatio||1,1.5),vp=pg.getViewport({scale:p.sc*dpr}),c=p.canvas;
 c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width=Math.floor(vp.width/dpr)+'px';c.style.height=Math.floor(vp.height/dpr)+'px';
@@ -1031,9 +1086,9 @@ ${rows.length?`<h2>Bu hafta derslere göre</h2><div class="card">${rows.map(([n,
 ${recent.length?`<h2>Son kayıtlar</h2><div class="card" style="padding:6px 18px">${recent.map((x,i)=>`<div class="row sp" style="padding:12px 0;${i?'border-top:1px solid var(--bd)':''}"><div><b>${esc(x.subj)}</b><div class="mu">${new Date(x.t).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})} · ${hm(x.sec)}</div></div><button class="btn d" aria-label="Sil" onclick="tDel('${x.id}')">${ic('trash',18)}</button></div>`).join('')}</div>`:'<div class="card mu">Henüz kayıt yok. Sayacı başlatıp bitirdiğinde burada görünür.</div>'}`}
 addEventListener('visibilitychange',()=>{const e=$('#hdate');if(e&&document.visibilityState==='visible')e.textContent=dateStr();if(tab==='exam'&&document.visibilityState==='visible')exSync()});
 setInterval(()=>{const e=$('#hdate');if(e)e.textContent=dateStr();const c=$('#tclk');if(c)c.textContent=fmtT(tEl());pdfTimerTick()},1000);
-const CHANGES=['Yeni açılış ekranı','Otomatik program: ders, saat ve ara süresine göre 5 farklı program seçeneği','Yeni Süre bölümü: çalışma sayacı ve soru hızı analizi','Ana sayfada tarih ve saat cihazdan okunuyor; Hedeflerim kartı açılıp kapanıyor','Koç artık uygulamayı tanıtıyor ve kullanım sorularını yanıtlıyor','Profil düzenlendi; geliştirilmiş geri bildirim formu ve Sık sorulan sorular eklendi','Verilerin korunur: bu güncelleme hiçbir kaydını silmez'];
-function showNews(force){if(!SES||!S.user)return;if(!force&&S.seenVer===VER)return;S.seenVer=VER;save();modal(`<h1>Yeni sürüm ${VER}</h1><p class="mu" style="margin:6px 0 12px">Neler değişti?</p>${ul(CHANGES)}<button class="btn" style="width:100%;margin-top:18px" onclick="closeM()">Başla</button>`);return true}
-function afterSplash(){if(SES)showNews(false)}
+const CHANGES=['Giriş ve kayıt sistemi: kayıtların hesabına eşitlenir','Ana sayfa ve alt menü yenilendi','Koç yenilendi: sohbet tasarımı, günlük plan, tekrar takvimi ve mini test','Sınav bölümü: PDF deneme ve testler uygulamanın içinde','Geri bildirim doğrudan uygulamadan gönderiliyor','Şifremi unuttum için destek sohbeti','Kullanıcı Sözleşmesi ve Gizlilik metni eklendi','Ana sayfadaki “Bugün” listesi küçültülüp genişletilebiliyor'];
+function showNews(force){if(!SES||!S.user)return;if(!force&&S.seenVer===VER)return;S.seenVer=VER;save();modal(`<h1>Yeni sürüm ${VER}</h1><p class="mu" style="margin:6px 0 12px">Neler değişti?</p>${ul(CHANGES)}<button class="btn" style="width:100%;margin-top:18px" onclick="closeM();notice()">Başla</button>`);return true}
+function afterSplash(){if(SES&&!showNews(false)&&!$('.md'))notice()}
 render();
 if(SES)loadProfile().then(p=>{switchData(SES.uid);S.user=userOf(p);save();if(!$('.md'))render();sync()}).catch(()=>{});
 (function(){const T=['Koç uyandırılıyor','Veriler analiz ediliyor','Çalışmaya başlanıyor'],el=document.getElementById('spt');let i=0;
