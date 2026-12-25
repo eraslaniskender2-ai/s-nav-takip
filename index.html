@@ -1043,10 +1043,12 @@ async function loadPdfJs(){if(window.pdfjsLib)return;let base='';
 try{await addJs('pdf.min.js');if(!window.pdfjsLib)throw 0}catch(e){base=PDFCDN;try{await addJs(base+'pdf.min.js')}catch(x){}}
 if(!window.pdfjsLib)throw new Error('PDF okuyucu yüklenemedi. İnternetini kontrol et.');
 if(!base)try{if(!(await fetch('pdf.worker.min.js')).ok)base=PDFCDN}catch(e){base=PDFCDN}pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js'}
-function pdfRelease(p){if(p.done||p.canvas.width){p.canvas.width=0;p.canvas.height=0}p.done=false}
+function pdfRelease(p){if(p.task){try{p.task.cancel()}catch(e){}}if(p.done||p.canvas.width){p.canvas.width=0;p.canvas.height=0}p.done=false}
 async function pdfRender(p){if(p.busy||p.done)return;p.busy=true;const g=V.gen;try{const pg=await V.doc.getPage(p.n),dpr=Math.min(window.devicePixelRatio||1,1.5),vp=pg.getViewport({scale:p.sc*dpr}),c=p.canvas;
 c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width=Math.floor(vp.width/dpr)+'px';c.style.height=Math.floor(vp.height/dpr)+'px';
-await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;if(g===V.gen)p.done=true;else pdfRelease(p)}catch(e){}finally{p.busy=false}}
+p.task=pg.render({canvasContext:c.getContext('2d'),viewport:vp});await p.task.promise;if(g===V.gen){p.done=true;if(p.err){p.err.remove();p.err=null}}}
+catch(e){if(g===V.gen&&!(e&&e.name==='RenderingCancelledException')){p.done=true;if(!p.err){p.err=document.createElement('div');p.err.style.cssText='color:#900;padding:16px;font-size:13px;word-break:break-word';p.w.appendChild(p.err)}p.err.textContent='Sayfa çizilemedi: '+((e&&e.message)||e)}}
+finally{p.task=null;p.busy=false;/* çizim sürerken düzen değiştiyse yeniden çiz */if(!p.done&&V.doc)setTimeout(pdfTick,50)}}
 function pdfTick(){if(!V.doc)return;const vh=innerHeight,vis=V.pages.filter(p=>!p.hidden);let cur=0;
 vis.forEach((p,i)=>{const r=p.w.getBoundingClientRect();if(r.bottom>-1200&&r.top<vh+1200)pdfRender(p);else pdfRelease(p);if(!cur&&r.bottom>vh*.4)cur=i+1});
 const e=$$('pdfp');if(e)e.textContent='Sayfa '+(cur||vis.length)+' / '+vis.length}
